@@ -61,24 +61,26 @@ export abstract class RESTResource<Context, K extends string, E extends object, 
      *
      * `current` is the value currently present in the table (or `null` if absent). It must not be modified.
      *
-     * `next` is only provided for write operations and resolves to the value that is about to be written to the table.
+     * `next` is only provided for write operations and resolves to the value that is about to be written to the table
+     * (`null` if deleting).
      *
      * This method must return the value that should be written (for write operations) or returned (for non-write
-     * operations). In practice this means returning `current` when `next` is absent, or `await next()` when present, unless
-     * access rules require a different outcome.
+     * operations). In practice this means returning `current` when `next` is absent, or `await next()` when present,
+     * unless access rules require a different outcome.
      *
      * This method should throw {@link WebError} if access is denied.
      *
      * @see {@link DTAuthorizer}
      *
      * @template V           Authorized value shape (`T` for entity operations, `T[]` for list operations).
-     * @param    key         Record key, or `null` for list-level operations.
-     * @param    current     Current metadata-decorated value visible at this stage, or `null`.
-     * @param    next        Optional callback producing the value that is about to be persisted.
+     * @param    key         Record key or `null` for list/append operations.
+     * @param    current     Value currently present in the resource, or `null` if absent.
+     * @param    next        Write-operation callback returning the value to be written.
      * @throws   {WebError}  If access is denied.
-     * @returns              The value allowed by authorization, or `null` to deny visibility.
+     * @returns              The value allowed by authorization.
      */
-    protected abstract authorize<V extends T | T[]>(key: K | null, current: Readonly<V & DTMetadata> | null, next?: () => Promise<V | null>): Promise<V | null>;
+    protected abstract authorize(key: K | null, current: Readonly<T & DTMetadata> | null, next?: () => Promise<T | null>): Promise<T | null>;
+    protected abstract authorize(key: null, current: Readonly<T[] & DTMetadata> | null): Promise<T[]>;
 
     /**
      * This method should return the canonical location/URL (absolute or relative) for a record.

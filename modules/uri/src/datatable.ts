@@ -163,7 +163,8 @@ export type DTKey = string | number | bigint;
  *
  * `current` is the value currently present in the table (or `null` if absent). It must not be modified.
  *
- * `next` is only provided for write operations and resolves to the value that is about to be written to the table.
+ * `next` is only provided for write operations and resolves to the value that is about to be written to the table
+ * (`null` if deleting).
  *
  * The callback must return the value that should be written (for write operations) or returned (for non-write
  * operations). In practice this means returning `current` when `next` is absent, or `await next()` when present, unless
@@ -446,11 +447,13 @@ export abstract class DataTableBase<K extends DTKey, E extends object, T extends
      *
      * @param authorize  The authorizer callback provided by the caller.
      * @param key        Record key or `null` for list/append operations.
-     * @param current    Value(s) currently present in the table, or `null` if absent.
+     * @param current    Value currently present in the table, or `null` if absent.
      * @param next       Write-operation callback returning the value to be written.
      * @returns          The authorizer result value.
      */
-    protected dtbAuthorize<R extends T | T[]>(authorize: DTAuthorizer<K, R>, key: K | null, current: Readonly<R & DTMetadata> | null, next?: () => Promise<R | null>): Promise<R | null> {
+    protected dtbAuthorize(authorize: DTAuthorizer<K, T>, key: K | null, current: Readonly<T & DTMetadata> | null, next?: () => Promise<T | null>): Promise<T | null>;
+    protected dtbAuthorize(authorize: DTAuthorizer<K, T[]>, key: null, current: Readonly<T[] & DTMetadata>): Promise<T[]>;
+    protected dtbAuthorize(authorize: DTAuthorizer<K, any>, key: K | null, current: Readonly<(T | T[]) & DTMetadata> | null, next?: (() => Promise<T | null>) | undefined): Promise<T | T[] | null> {
         return authorize(key, current, next);
     }
 
