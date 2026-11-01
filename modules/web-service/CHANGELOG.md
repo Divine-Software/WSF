@@ -1,5 +1,11 @@
 # @divine/web-service
 
+## 2.0.0-v2.12
+
+### Patch Changes
+
+- 4524bed: Use overloads for authorize/dtbAuthorize.
+
 ## 2.0.0-v2.11
 
 ### Patch Changes
