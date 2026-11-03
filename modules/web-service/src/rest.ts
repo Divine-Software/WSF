@@ -41,7 +41,7 @@ const ENTITY_METHOD_MAP = {
  * @template E       Input entity type accepted by writes.
  * @template T       Stored/returned record type.
  */
-export abstract class RESTResource<Context, K extends string, E extends object, T extends object = E> extends WebResourceBase<Context> implements WebResource {
+export abstract class RESTResource<Context, K extends DTKey, E extends object, T extends object = E> extends WebResourceBase<Context> implements WebResource {
     /**
      * This member should provide the {@link DataTable} instance exposed by this REST resource, either as a direct
      * reference or a getter.
