@@ -177,12 +177,33 @@ export type DTAuthorizer<K extends DTKey, T extends object> = ((key: K | null | 
 /**
  * A no-op authorizer that applies no authorization logic.
  *
- * @param _key     Record key (ignored).
+ * @param key      Record key (ignored).
  * @param current  Value currently present in the table, or `null` if absent.
  * @param next     Write-operation callback returning the value to be written.
  * @returns        The value to be written (`next()`) or returned (`current`).
  */
-export const noAuth: DTAuthorizer<string, any> = (_key, current, next) => next ? next() : Promise.resolve(current);
+export const noAuth: DTAuthorizer<DTKey, any> = (key, current, next) => next ? next() : Promise.resolve(current);
+
+/**
+ * Operation info for {@link opAuth}.
+ */
+export type DTAuthOperation<K extends DTKey, T extends object> =
+    | { key: K | null,  current: Readonly<T   & DTMetadata> | null, next?: () => Promise<T | null> }
+    | { key: undefined, current: Readonly<T[] & DTMetadata>,        next?: undefined               }
+    ;
+
+/**
+ * In some cases, it's more useful to describe the operation as an object instead of having different
+ * {@link DTAuthorizer}s for entity and resource operations. This function returns an adapter for that.
+ *
+ * @template K           Record key type.
+ * @template T           Record type.
+ * @param    authorizer  {@link DTAuthOperation}-style authorizer.
+ * @returns              A {@link DTAuthorizer} wrapping the callback.
+ */
+export function opAuth<K extends DTKey, T extends object>(authorizer: (op: DTAuthOperation<K, T>) => Promise<T | T[] | null>): DTAuthorizer<K, T> & DTAuthorizer<K, T[]> {
+    return (key, current, next) => authorizer({ key, current, next } as DTAuthOperation<K, T>) as Promise<T & T [] | null>;
+}
 
 /**
  * DataTable operation contract for CRUD-like resource access with metadata,

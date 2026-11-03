@@ -1,4 +1,4 @@
-import { DataTable, type DataTableBase, DT_METADATA, DTAuthorizer, DTError, DTFilter, DTMetadata, Precondition, SafeURIString, unwrap, Wrap } from '@divine/uri';
+import { DataTable, type DataTableBase, DT_METADATA, DTAuthOperation, type DTAuthorizer, DTError, DTFilter, DTKey, DTMetadata, opAuth, Precondition, SafeURIString, unwrap, Wrap } from '@divine/uri';
 import { WebError, WebStatus } from './error';
 import { type WebArguments, WebResource, WebResourceBase } from './resource';
 import { WebResponse } from './response';
@@ -70,17 +70,16 @@ export abstract class RESTResource<Context, K extends string, E extends object, 
      *
      * This method should throw {@link WebError} if access is denied.
      *
-     * @see {@link DTAuthorizer}
+     * @see {@link DTAuthorizer}, {@link DTAuthOperation}
      *
-     * @template V           Authorized value shape (`T` for entity operations, `T[]` for list operations).
-     * @param    key         Record key or `null` for list/append operations.
-     * @param    current     Value currently present in the resource, or `null` if absent.
-     * @param    next        Write-operation callback returning the value to be written.
-     * @throws   {WebError}  If access is denied.
-     * @returns              The value allowed by authorization.
+     * @param  op          The operation to authorize.
+     * @param  op.key      Record key, `null` for append operations, or `undefined` for list operations.
+     * @param  op.current  Value currently present in the resource, or `null` if absent.
+     * @param  op.next     Write-operation callback returning the value to be written.
+     * @throws {WebError}  If access is denied.
+     * @returns            The value allowed by authorization.
      */
-    protected abstract authorize(key: K | null, current: Readonly<T & DTMetadata> | null, next?: () => Promise<T | null>): Promise<T | null>;
-    protected abstract authorize(key: null, current: Readonly<T[] & DTMetadata> | null): Promise<T[]>;
+    protected abstract authorize(op: DTAuthOperation<K, T>): Promise<T | T[] | null>;
 
     /**
      * This method should return the canonical location/URL (absolute or relative) for a record.
@@ -202,7 +201,7 @@ export abstract class RESTResource<Context, K extends string, E extends object, 
         });
     }
 
-    private _authorize: DTAuthorizer<K, any> = (key, current, next) => this.authorize(key, current, next);
+    private _authorize = opAuth(this.authorize.bind(this));
 
     private _rejectUnhandledMethod(method: string): never {
         return WebService.rejectUnhandledMethod(method, this.dataTable, this.key === null ? LIST_METHOD_MAP : ENTITY_METHOD_MAP);
