@@ -172,7 +172,7 @@ export type DTKey = string | number | bigint;
  *
  * Authorizers may compare `current` and `await next()` to enforce business rules or for property-level access control.
  */
-export type DTAuthorizer<K extends DTKey, T extends object> = ((key: K | null, current: Readonly<T & DTMetadata> | null, next?: () => Promise<T | null>) => Promise<T | null>);
+export type DTAuthorizer<K extends DTKey, T extends object> = ((key: K | null | undefined, current: Readonly<T & DTMetadata> | null, next?: () => Promise<T | null>) => Promise<T | null>);
 
 /**
  * A no-op authorizer that applies no authorization logic.
@@ -202,26 +202,26 @@ export interface DataTable<K extends DTKey, E extends object, T extends object =
     /**
      * Returns a list of records.
      *
-     * @param authorize  Authorization callback for the list result.
-     * @param filter     Optional list filter/sort/paging options.
-     * @returns          A list of records with attached {@link DTMetadata}.
+     * @param authorizer  Authorization callback for the list result.
+     * @param filter      Optional list filter/sort/paging options.
+     * @returns           A list of records with attached {@link DTMetadata}.
      */
-    list?(authorize: DTAuthorizer<K, T[]>, filter?: DTFilter): Promise<T[] & DTMetadata>;
+    list?(authorizer: DTAuthorizer<K, T[]>, filter?: DTFilter): Promise<T[] & DTMetadata>;
 
     /**
      * Loads one record by key.
      *
-     * @param  authorize  Authorization callback for the loaded record.
-     * @param  key        Record key.
-     * @throws {DTError}  With code `not-found` if no matching record exists.
-     * @returns           The loaded record with attached {@link DTMetadata}.
+     * @param  authorizer  Authorization callback for the loaded record.
+     * @param  key         Record key.
+     * @throws {DTError}   With code `not-found` if no matching record exists.
+     * @returns            The loaded record with attached {@link DTMetadata}.
      */
-    load?(authorize: DTAuthorizer<K, T>, key: K): Promise<T & DTMetadata>;
+    load?(authorizer: DTAuthorizer<K, T>, key: K): Promise<T & DTMetadata>;
 
     /**
      * Creates or replaces a record for a key.
      *
-     * @param  authorize     Authorization callback for the operation.
+     * @param  authorizer    Authorization callback for the operation.
      * @param  key           Record key.
      * @param  entity        Input entity data.
      * @param  precondition  Optional conditional guard that must pass before write.
@@ -230,18 +230,18 @@ export interface DataTable<K extends DTKey, E extends object, T extends object =
      *                       new records with user-defined keys.
      * @returns              The saved record with attached {@link DTMetadata}.
      */
-    save?(authorize: DTAuthorizer<K, T>, key: K, entity: E, precondition?: Precondition): Promise<T & DTMetadata>;
+    save?(authorizer: DTAuthorizer<K, T>, key: K, entity: E, precondition?: Precondition): Promise<T & DTMetadata>;
 
     /**
      * Appends/creates a new record.
      *
-     * @param  authorize     Authorization callback for the operation.
+     * @param  authorizer    Authorization callback for the operation.
      * @param  entity        Input entity data.
      * @param  precondition  Optional table-level conditional guard.
      * @throws {DTError}     With code `precondition-failed` if `precondition` does not pass.
      * @returns              The created record with attached {@link DTMetadata}.
      */
-    append?(authorize: DTAuthorizer<K, T>, entity: E, precondition?: Precondition): Promise<T & DTMetadata>;
+    append?(authorizer: DTAuthorizer<K, T>, entity: E, precondition?: Precondition): Promise<T & DTMetadata>;
 
     /**
      * Modifies an existing record.
@@ -249,7 +249,7 @@ export interface DataTable<K extends DTKey, E extends object, T extends object =
      * `transform` can be either a partial patch object or a function that
      * receives the current record and returns the updated record.
      *
-     * @param  authorize     Authorization callback for the operation.
+     * @param  authorizer    Authorization callback for the operation.
      * @param  key           Record key.
      * @param  transform     Patch object or transformation function.
      * @param  precondition  Optional conditional guard that must pass before write.
@@ -257,14 +257,14 @@ export interface DataTable<K extends DTKey, E extends object, T extends object =
      * @throws {DTError}     With code `precondition-failed` if `precondition` does not pass.
      * @returns              The modified record with attached {@link DTMetadata}.
      */
-    modify?(authorize: DTAuthorizer<K, T>, key: K, transform: Partial<E> | ((current: T) => T | Promise<T>), precondition?: Precondition): Promise<T & DTMetadata>;
+    modify?(authorizer: DTAuthorizer<K, T>, key: K, transform: Partial<E> | ((current: T) => T | Promise<T>), precondition?: Precondition): Promise<T & DTMetadata>;
 
     /**
      * Removes a record by key.
      *
      * Authorizers may override deletion by returning a replacement record.
      *
-     * @param  authorize     Authorization callback for the operation.
+     * @param  authorizer    Authorization callback for the operation.
      * @param  key           Record key.
      * @param  precondition  Optional conditional guard that must pass before delete.
      * @throws {DTError}     With code `not-found` if no matching record exists.
@@ -272,7 +272,7 @@ export interface DataTable<K extends DTKey, E extends object, T extends object =
      * @returns              Either metadata-wrapped `null` (deleted) or a record
      *                       with attached {@link DTMetadata}.
      */
-    remove?(authorize: DTAuthorizer<K, T>, key: K, precondition?: Precondition): Promise<T & DTMetadata | Wrap<null> & DTMetadata>;
+    remove?(authorizer: DTAuthorizer<K, T>, key: K, precondition?: Precondition): Promise<T & DTMetadata | Wrap<null> & DTMetadata>;
 }
 
 // export interface DataTableView<K extends DTKey, E extends object, T extends object, DT extends DataTable<DTKey, object, object>> {
@@ -440,24 +440,6 @@ export abstract class DataTableBase<K extends DTKey, E extends object, T extends
     protected abstract dtbRemove(key: K): Promise<void>;
 
     /**
-     * Authorization hook used by all CRUD methods.
-     *
-     * Override to provide validation of the record(s) returned by the user-provided authorizer, for example to enforce
-     * business rules or to restrict the value of certain properties.
-     *
-     * @param authorize  The authorizer callback provided by the caller.
-     * @param key        Record key or `null` for list/append operations.
-     * @param current    Value currently present in the table, or `null` if absent.
-     * @param next       Write-operation callback returning the value to be written.
-     * @returns          The authorizer result value.
-     */
-    protected dtbAuthorize(authorize: DTAuthorizer<K, T>, key: K | null, current: Readonly<T & DTMetadata> | null, next?: () => Promise<T | null>): Promise<T | null>;
-    protected dtbAuthorize(authorize: DTAuthorizer<K, T[]>, key: null, current: Readonly<T[] & DTMetadata>): Promise<T[]>;
-    protected dtbAuthorize(authorize: DTAuthorizer<K, any>, key: K | null, current: Readonly<(T | T[]) & DTMetadata> | null, next?: (() => Promise<T | null>) | undefined): Promise<T | T[] | null> {
-        return authorize(key, current, next);
-    }
-
-    /**
      * Evaluates a precondition and throws when it fails.
      *
      * @param  precondition  Precondition to evaluate.
@@ -469,6 +451,28 @@ export abstract class DataTableBase<K extends DTKey, E extends object, T extends
         if (precondition && !precondition.test(version, timestamp)) {
             throw new DTError('precondition-failed');
         }
+    }
+
+    /**
+     * Invoked just before a record is committed to storage.
+     *
+     * @param key      Record key or `null` for {@link append} operations.
+     * @param record   Record to be committed (or `null` if record is going to be removed), with metadata.
+     */
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    protected async dtbPreCommit(key: K | null, record: (T | Wrap<null>) & DTMetadata): Promise<void> {
+        // Do nothing by default
+    }
+
+    /**
+     * Invoked after a record is committed to storage.
+     *
+     * @param key      Record key or `null` for {@link append} operations.
+     * @param record   Committed record (or `null` if record was removed), with metadata.
+     */
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    protected async dtbPostCommit(key: K | null, record: (T | Wrap<null>) & DTMetadata): Promise<void> {
+        // Do nothing by default
     }
 
     /**
@@ -511,10 +515,10 @@ export abstract class DataTableBase<K extends DTKey, E extends object, T extends
         } satisfies DTMetadata[typeof DT_METADATA]});
     }
 
-    async list(authorize: DTAuthorizer<K, T[]>, filter?: DTFilter): Promise<T[] & DTMetadata> {
+    async list(authorizer: DTAuthorizer<K, T[]>, filter?: DTFilter): Promise<T[] & DTMetadata> {
         return await this.dtbTransaction('read', async () => {
             const rsrcMetadata = await this.tableMetadata(false);
-            const listResponse = await this.dtbList(filter).catch(err => this.dtbError(err));
+            const listResponse = await this.dtbList(filter);
             const listMetadata = (list: T[]) => Object.defineProperty(list as T[] & DTMetadata, DT_METADATA, { configurable: true, value: {
                 timestamp:  rsrcMetadata.timestamp,
                 totalCount: typeof listResponse.totalCount === 'bigint' ? Number(listResponse.totalCount) : listResponse.totalCount,
@@ -522,19 +526,23 @@ export abstract class DataTableBase<K extends DTKey, E extends object, T extends
             } satisfies DTMetadata[typeof DT_METADATA] });
 
             const records = listResponse.records.map(r => this.returnRecord(r));
-            return listMetadata(await this.dtbAuthorize(authorize, null, listMetadata(records)) ?? throwError('No list returned from authorizer.'));
+            return listMetadata(await authorizer(undefined, listMetadata(records)) ?? throwError('No list returned from authorizer.'));
         }).catch(err => this.dtbError(err));
     }
 
-    async load(authorize: DTAuthorizer<K, T>, key: K): Promise<T & DTMetadata> {
-        const current = await this._recordMetadata(await this.dtbLoad(key).catch(err => this.dtbError(err)));
-        return await this._returnRecord(await this.dtbAuthorize(authorize, key, current)) ?? throwError(new DTError('not-found'));
+    async load(authorizer: DTAuthorizer<K, T>, key: K): Promise<T & DTMetadata> {
+        try {
+            const current = await this._recordMetadata(await this.dtbLoad(key));
+            return await this._returnRecord(await authorizer(key, current)) ?? throwError(new DTError('not-found'));
+        } catch (err) {
+            return this.dtbError(err as Error);
+        }
     }
 
-    async save(authorize: DTAuthorizer<K, T>, key: K, entity: E, precondition?: Precondition): Promise<T & DTMetadata> {
-        return await this.dtbTransaction('write', async () => {
-            const current = await this._recordMetadata(await this.dtbLoad(key, 'write').catch(err => this.dtbError(err)));
-            const updated = await this.dtbAuthorize(authorize, key, current, async () => {
+    async save(authorizer: DTAuthorizer<K, T>, key: K, entity: E, precondition?: Precondition): Promise<T & DTMetadata> {
+        return await this._transaction(key, async () => {
+            const current = await this._recordMetadata(await this.dtbLoad(key, 'write'));
+            const updated = await authorizer(key, current, async () => {
                 const { version, timestamp } = current?.[DT_METADATA] ?? { version: null };
                 this.dtbPrecondition(precondition, version, timestamp);
 
@@ -542,15 +550,15 @@ export abstract class DataTableBase<K extends DTKey, E extends object, T extends
             }) ?? throwError('No object returned from authorizer.');
 
             const record = current
-                ? await this.dtbModify(key, this._toUpdateRow(current, updated)).catch(err => this.dtbError(err))
-                : await this.dtbAppend(updated).catch(err => this.dtbError(err));
+                ? await this.dtbModify(key, this._toUpdateRow(current, updated))
+                : await this.dtbAppend(updated);
             return await this._returnRecord(record, current === null) ?? throwError('dtbModify/dtbAppend did not return a record.');
-        }).catch(err => this.dtbError(err));
+        });
     }
 
-    async append(authorize: DTAuthorizer<K, T>, entity: E, precondition?: Precondition): Promise<T & DTMetadata> {
-        return await this.dtbTransaction('write', async () => {
-            const created = await this.dtbAuthorize(authorize, null, null, async () => {
+    async append(authorizer: DTAuthorizer<K, T>, entity: E, precondition?: Precondition): Promise<T & DTMetadata> {
+        return await this._transaction(null, async () => {
+            const created = await authorizer(null, null, async () => {
                 if (precondition) {
                     const { version, timestamp } = await this.tableMetadata(false);
                     this.dtbPrecondition(precondition, version, timestamp);
@@ -559,32 +567,32 @@ export abstract class DataTableBase<K extends DTKey, E extends object, T extends
                 return this.makeRecord(null, null, entity);
             }) ?? throwError('No object returned from authorizer.');
 
-            const record = await this.dtbAppend(created).catch(err => this.dtbError(err));
+            const record = await this.dtbAppend(created);
             return await this._returnRecord(record, true) ?? throwError('dtbAppend did not return a record.');
-        }).catch(err => this.dtbError(err));
+        });
     }
 
-    async modify(authorize: DTAuthorizer<K, T>, key: K, transform: Partial<E> | ((current: T) => T | Promise<T>), precondition?: Precondition): Promise<T & DTMetadata> {
+    async modify(authorizer: DTAuthorizer<K, T>, key: K, transform: Partial<E> | ((current: T) => T | Promise<T>), precondition?: Precondition): Promise<T & DTMetadata> {
         const transformer = typeof transform === 'function' ? transform : (current: T) => Object.assign(current, transform);
 
-        return await this.dtbTransaction('write', async () => {
-            const current = await this._recordMetadata(await this.dtbLoad(key, 'write').catch(err => this.dtbError(err)));
-            const updated = await this.dtbAuthorize(authorize, key, current, async () => {
+        return await this._transaction(key, async () => {
+            const current = await this._recordMetadata(await this.dtbLoad(key, 'write'));
+            const updated = await authorizer(key, current, async () => {
                 const { version, timestamp } = current?.[DT_METADATA] ?? { version: null };
                 this.dtbPrecondition(precondition, version, timestamp);
 
                 return this.makeRecord(key, current, await transformer(structuredClone(current ?? throwError(new DTError('not-found')))));
             }) ?? throwError('No object returned from authorizer.');
 
-            const record = await this.dtbModify(key, this._toUpdateRow(current, updated)).catch(err => this.dtbError(err));
+            const record = await this.dtbModify(key, this._toUpdateRow(current, updated));
             return await this._returnRecord(record, false) ?? throwError('dtbModify did not return a record.');
-        }).catch(err => this.dtbError(err));
+        });
     }
 
-    async remove(authorize: DTAuthorizer<K, T>, key: K, precondition?: Precondition): Promise<T & DTMetadata | Wrap<null> & DTMetadata> {
-        return await this.dtbTransaction('write', async () => {
-            const current = await this._recordMetadata(await this.dtbLoad(key, 'write').catch(err => this.dtbError(err)));
-            const updated = await this.dtbAuthorize(authorize, key, current, async () => {
+    async remove(authorizer: DTAuthorizer<K, T>, key: K, precondition?: Precondition): Promise<T & DTMetadata | Wrap<null> & DTMetadata> {
+        return await this._transaction(key, async () => {
+            const current = await this._recordMetadata(await this.dtbLoad(key, 'write'));
+            const updated = await authorizer(key, current, async () => {
                 const { version, timestamp } = current?.[DT_METADATA] ?? { version: null };
                 this.dtbPrecondition(precondition, version, timestamp);
 
@@ -596,13 +604,29 @@ export abstract class DataTableBase<K extends DTKey, E extends object, T extends
             });
 
             if (updated /* next() return value overridden by authorizer */) {
-                const record = await this.dtbModify(key, this._toUpdateRow(current, updated)).catch(err => this.dtbError(err));
+                const record = await this.dtbModify(key, this._toUpdateRow(current, updated));
                 return await this._returnRecord(record, false) ?? throwError('dtbModify did not return a record.');
             } else {
-                await this.dtbRemove(key).catch(err => this.dtbError(err));
+                await this.dtbRemove(key);
                 return Object.defineProperty(wrap(null) as Wrap<null> & DTMetadata, DT_METADATA, { value: { version: null} });
             }
-        }).catch(err => this.dtbError(err));
+        });
+    }
+
+    private async _transaction<R extends T & DTMetadata | Wrap<null> & DTMetadata>(key: K | null, cb: () => Promise<R>): Promise<R> {
+        try {
+            const result = await this.dtbTransaction('write', async () => {
+                const result = await cb();
+
+                await this.dtbPreCommit(key, result);
+                return result;
+            })
+
+            await this.dtbPostCommit(key, result);
+            return result;
+        } catch (err) {
+            return this.dtbError(err as Error);
+        }
     }
 
     private async _recordMetadata(record: T | null): Promise<T & DTMetadata | null> {
