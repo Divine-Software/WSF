@@ -1,5 +1,11 @@
 # @divine/uri
 
+## 2.0.0-v2.14
+
+### Minor Changes
+
+- d945d4e: Removed dtbAuthorize in favour of dtbPreCommit/dtbPostCommit.
+
 ## 2.0.0-v2.13
 
 ### Patch Changes

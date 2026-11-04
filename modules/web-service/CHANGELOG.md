@@ -1,5 +1,15 @@
 # @divine/web-service
 
+## 2.0.0-v2.13
+
+### Minor Changes
+
+- 1aa9531: Changed signature of authorize to not use overloads at all.
+
+### Patch Changes
+
+- 07f69df: Extended RESTResource to allow any DTKey key, not just strings.
+
 ## 2.0.0-v2.12
 
 ### Patch Changes
