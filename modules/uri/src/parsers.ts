@@ -290,12 +290,12 @@ export class PassThroughParser extends Parser {
  *
  * Name          | Description
  * --------------|----------------------------------------------------------------------------------------------------
- * `charset`     | The character set to use. Default is `utf8`.
+ * `charset`     | The character set to use. Default is ``utf-8.
  * `x-bom`       | Whether to add a byte-order-mark (if `present`) or not (if `absent`, the default) when serializing.
  */
 export class StringParser extends Parser {
     async parse(stream: AsyncIterable<Buffer>): Promise<string> {
-        const charset = this.contentType.param('charset', 'utf8');
+        const charset = this.contentType.param('charset', 'utf-8');
         const bom     = this.contentType.param('x-bom',   'absent');
         const chunks  = [];
 
@@ -308,9 +308,13 @@ export class StringParser extends Parser {
     }
 
     serialize(data: unknown): Buffer {
-        const charset = this.contentType.param('charset', 'utf8');
+        const charset = this.contentType.param('charset', 'utf-8');
         const bom     = this.contentType.param('x-bom',   'absent');
         this._assertSerializebleData(data !== null && data !== undefined, data);
+
+        if (this.contentType.baseType === 'text') {
+            this.contentType.setParam('charset', charset);
+        }
 
         return iconv.encode(toString(data), charset, { addBOM: bom === 'present'});
     }

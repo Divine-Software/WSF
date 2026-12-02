@@ -140,7 +140,7 @@ describe(`a WebService's resources`, () => {
         const r = await dispatchRequest(ws, fakedReq('GET', '/GET/1'));
         expect(r.status).toBe(WebStatus.OK);
         expect(r.body!.toString()).toBe('1');
-        expect(r.headers['content-type']?.toString()).toBe('text/plain');
+        expect(r.headers['content-type']?.toString()).toBe('text/plain;charset=utf-8');
     });
 
     it('returns arrays as application/json', async () => {

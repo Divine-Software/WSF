@@ -75,7 +75,7 @@ describe('data URIs', () => {
         await greekChar2.save('ΑΒΓΔΕ', 'text/foo');
         await typeParam2.save('Ö', 'text/bar;charset=iso-8859-1');
 
-        expect(greekChar2.href).toStrictEqual('data:text/foo,%CE%91%CE%92%CE%93%CE%94%CE%95');
+        expect(greekChar2.href).toStrictEqual('data:text/foo;charset=utf-8,%CE%91%CE%92%CE%93%CE%94%CE%95');
         expect(typeParam2.href).toStrictEqual('data:text/bar;charset=iso-8859-1,%D6');
     });
 
@@ -90,13 +90,13 @@ describe('data URIs', () => {
         await base64.append(' world');
 
         expect(percent.href).toStrictEqual('data:text/plain;charset=US-ASCII,Hello%20world');
-        expect(base64.href).toStrictEqual('data:text/plain;base64,SGVsbG8gd29ybGQ=');
+        expect(base64.href).toStrictEqual('data:text/plain;charset=utf-8;base64,SGVsbG8gd29ybGQ=');
 
         // Update content-type
         await percent.append('! 😀', 'text/foo'); // Will also switch to default charset, which is UTF-8
         await base64.append('! 😀', 'text/bar');
 
-        expect(percent.href).toStrictEqual('data:text/foo,Hello%20world%21%20%F0%9F%98%80');
-        expect(base64.href).toStrictEqual('data:text/bar;base64,SGVsbG8gd29ybGQhIPCfmIA=');
+        expect(percent.href).toStrictEqual('data:text/foo;charset=utf-8,Hello%20world%21%20%F0%9F%98%80');
+        expect(base64.href).toStrictEqual('data:text/bar;charset=utf-8;base64,SGVsbG8gd29ybGQhIPCfmIA=');
     });
 });

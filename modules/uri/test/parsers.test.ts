@@ -15,7 +15,7 @@ describe('the Parser class', () => {
 
         [ result, ct ] = Parser.serialize(buffer.toString());
         expect(result).toStrictEqual(buffer);
-        expect(ct).toStrictEqual(ContentType.text);
+        expect(ct.toString()).toBe('text/plain;charset=utf-8');
 
         [ result, ct ] = Parser.serialize(buffer.toString(), "application/x-custom; charset=UTF-16");
         expect(result).toStrictEqual(Buffer.from(buffer.toString(), "utf16le"));

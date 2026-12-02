@@ -19,7 +19,7 @@ import { Parser, ParserError } from '../parsers';
  *
  * Name          | Description
  * --------------|--------------------------------------------------------------------------------------------------------------------------------------------
- * `charset`     | The character set to use. Default is `utf8`.
+ * `charset`     | The character set to use. Default is `utf-8`.
  * `header`      | Whether the first line contains the name of the columns (if `present`) or not (if `absent`, the default). Affects the parsed data format.
  * `x-bom`       | Whether to add a byte-order-mark (if `present`) or not (if `absent`, the default) when serializing.
  * `x-eol`       | The character or sequence of characters to separate lines/records with. Default is to auto-detect when parsing and `\r\n` when serializing.
@@ -30,7 +30,7 @@ import { Parser, ParserError } from '../parsers';
 export class CSVParser extends Parser {
     parse(stream: AsyncIterable<Buffer>): Promise<string[][] | object[]> {
         return new Promise((resolve, reject) => {
-            const charset   = this.contentType.param('charset',     'utf8');
+            const charset   = this.contentType.param('charset',     'utf-8');
             const header    = this.contentType.param('header',      'absent');
             const eol       = this.contentType.param('x-eol',       '');
             const separator = this.contentType.param('x-separator', '');
@@ -72,7 +72,7 @@ export class CSVParser extends Parser {
     async *serialize(data: string[][] | object[]): AsyncIterable<Buffer> {
         this._assertSerializebleData(Array.isArray(data), data);
 
-        const charset   = this.contentType.param('charset',     'utf8');
+        const charset   = this.contentType.param('charset',     'utf-8');
         const header    = this.contentType.param('header',      'absent');
         const bom       = this.contentType.param('x-bom',       'absent');
         const eol       = this.contentType.param('x-eol',       '\r\n');
