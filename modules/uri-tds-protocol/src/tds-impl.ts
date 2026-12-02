@@ -37,7 +37,7 @@ class TDSDatabaseConnection implements DBDriver.DBConnection {
 
     async open() {
         this._client = await new Promise((resolve, reject) => {
-            const [ server, ...instance ] = decodeURIComponent(this._dbURI.hostname).split('\\');
+            const [ server, ...instance ] = decodeURIComponent(this._dbURI.hostname.replace(/^\[(.*)\]$/, '$1') /* IPv6 */).split('\\');
             const [ username, ...domain ] = this._creds?.identity.split('@') ?? [];
 
             const client = new Connection({
