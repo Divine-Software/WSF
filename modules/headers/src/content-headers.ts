@@ -1,4 +1,4 @@
-import { Record } from './private';
+import { decodeCharset, Record } from './private';
 
 export interface ContentHeaderParams {
     [name: string]: { name: string, value: string } | undefined;
@@ -30,18 +30,7 @@ export abstract class ContentHeader {
             if (name.endsWith('*')) {
                 const [, charset, /* language */, encoded] = /^([^']*)'([^']*)'(.*)/.exec(value) || ['', '', '', ''];
 
-                try {
-                    if (charset.toLowerCase() === 'utf-8') {
-                        value = decodeURIComponent(encoded);
-                    }
-                    else {
-                        value = unescape(encoded); // Assume Latin 1
-                    }
-                }
-                catch {
-                    value = unescape(encoded); // Just try Latin 1 then
-                }
-
+                value = decodeCharset(charset, unescape(encoded));
                 name = name.substr(0, name.length - 1);
                 delete this.params[name.toLowerCase()];
             }
@@ -91,10 +80,6 @@ export abstract class ContentHeader {
         }
 
         return this.type + params;
-    }
-
-    valueOf(): string {
-        return this.toString();
     }
 }
 

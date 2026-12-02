@@ -97,10 +97,6 @@ export abstract class AuthHeader {
         return `${this._scheme} ${this.credentials ?? this._formatParams()}`;
     }
 
-    valueOf(): string {
-        return this.toString();
-    }
-
     isProxyHeader(): boolean {
         return this.headerName.startsWith('proxy-');
     }

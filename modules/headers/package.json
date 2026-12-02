@@ -17,6 +17,9 @@
   ],
   "jest": {
     "testEnvironment": "jsdom",
+    "setupFiles": [
+      "<rootDir>/build/test/jest.setup.js"
+    ],
     "testMatch": [
       "<rootDir>/build/test/**/*.test.js"
     ],
