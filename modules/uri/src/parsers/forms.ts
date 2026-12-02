@@ -1,5 +1,6 @@
+/* eslint-disable no-control-regex */
 import { asError, isJSON, Record } from '@divine/commons';
-import { ContentDisposition, ContentType } from '@divine/headers';
+import { AddressHeader, ContentDisposition, ContentType, EncodedWordHeader, Keywords } from '@divine/headers';
 import Dicer from '@indutny/dicer';
 import { randomBytes } from 'crypto';
 import { Readable } from 'stream';
@@ -9,6 +10,12 @@ import { Parser, StringParser } from '../parsers';
 import { CacheURI } from '../protocols/cache';
 import { URI } from '../uri';
 import { FIELDS, Finalizable, FINALIZE, StringParams, unwrap, WithFields } from '../uri-types';
+
+const rfc2047Types     = /^(?:message\/(?:rfc822|partial|external-body|news)|multipart\/(?!form-data$)[^/]+)$/;
+const rfc6532Types     = /^message\/global(?:-headers)?$/;
+const compositeTypes   = /^(?:multipart\/|message\/(?!global))/;
+const addressHeaders   = /^(?:(?:resent-)?(?:from|sender|to|cc|bcc)|reply-to)$/;
+const asciiOnlyHeaders = /^(?:(?:resent-)?(?:date|message-id)|in-reply-to|references|return-path|received|mime-version|content-(?:id|range|transfer-encoding))$/;
 
 /** A basic string key-value record. */
 export interface FormData extends WithFields<FormField> {
@@ -64,11 +71,34 @@ export interface MimeMessageLike {
     headers?: StringParams;
 
     /** The field value or message body. */
-    value?:   string | URI | MimeMessage[] | MultiPartData | MultiPartField[];
+    value?:   string | URI | MimeMessage[] | MultiPartData | MultiPartField[] | unknown /* in fact, anything goes */;
 }
 
 function makeBoundary() {
     return '---=__' + randomBytes(48).toString('base64');
+}
+
+/**
+ * Checks if a buffer is valid `7bit` data: no NUL or 8-bit bytes, CR and LF only as CRLF, and lines of at most 998 bytes.
+ *
+ * @param buffer The data to check.
+ * @returns      `true` if the data is valid `7bit` data.
+ */
+function is7Bit(buffer: Buffer): boolean {
+    let length = 0;
+
+    for (let i = 0; i < buffer.length; ++i) {
+        const byte = buffer[i];
+
+        if (byte === 0x0d && buffer[i + 1] === 0x0a) {
+            length = 0;
+            ++i;
+        } else if (byte === 0x00 || byte === 0x0a || byte === 0x0d || byte > 0x7f || ++length > 998) {
+            return false;
+        }
+    }
+
+    return true;
 }
 
 /**
@@ -105,6 +135,11 @@ export class FormParser extends Parser {
  * The `message/*` parser handles all kinds of messages, including `message/rfc822`.
  *
  * The parsed data is a {@link MimeMessage}, but the serializer can handle any {@link MimeMessageLike} object.
+ * Serialized header names are lowercase.
+ *
+ * For email types, a body that is not valid `7bit` data is base64-encoded, unless a `Content-Transfer-Encoding` is
+ * specified or the body is itself a multipart or message (except `message/global`), whose parts are encoded
+ * individually instead.
  */
 export class MessageParser extends Parser {
     async parse(stream: AsyncIterable<Buffer>): Promise<MimeMessage> {
@@ -136,26 +171,96 @@ export class MessageParser extends Parser {
     }
 
     async *serialize(data: MimeMessageLike): AsyncIterable<Buffer> {
-        this._assertSerializebleData(isJSON(data) || Array.isArray(data?.[FIELDS]), data);
+        this._assertSerializebleData(isJSON(data) && ('headers' in data || 'value' in data) && (!data.headers || isJSON(data.headers)) , data);
 
         // Serialize first, to give Parser a chance to update the content-type
-        const value = (data.value as MultiPartData)?.[FIELDS] ?? data.value;
-        const [ stream, contentType ] = value !== undefined ? Parser.withIntegers(this.integers).serialize(value, data.headers?.['content-type']) : [];
+        const headers   = Record(data.headers, true /* Make all lowercase */);
+        const value     = (data.value as MultiPartData)?.[FIELDS] ?? data.value;
+        const [ stream, contentType ] = value !== undefined ? Parser.withIntegers(this.integers).serialize(value, headers['content-type']) : [];
 
-        const headers = [
-            ...Object.entries({ ...data.headers, 'content-type': data.headers?.['content-type'] && contentType })
-                .filter(([_, v]) => v !== undefined)
-                .map(([k, v]) => `${k}: ${String(v)}`), // FIXME: we should probably handle folding and escape illegal characters here ...
-            '',
-            ''
-        ].join('\r\n');
+        if (contentType) { // Update CT header
+            headers['content-type'] = contentType.toString();
+        }
 
-        yield Buffer.from(headers);
+        // In email types, non-7bit leaf bodies are base64-encoded unless specified
+        const email = rfc2047Types.test(this.contentType.type) || rfc6532Types.test(this.contentType.type);
+
+        if (email && stream && !headers['content-transfer-encoding'] && !compositeTypes.test(contentType!.type) && !(Buffer.isBuffer(stream) && is7Bit(stream))) {
+            headers['content-transfer-encoding'] = 'base64';
+        }
+
+        yield Buffer.from(Object.entries(headers)
+            .filter(([_, v]) => v !== undefined)
+            .map(([k, v]) => this._encodeHeader(k, String(v)))
+            .concat(['', ''])
+            .join('\r\n'));
 
         if (stream) {
-            yield* Encoder.encode(stream, data.headers?.['content-transfer-encoding'] ?? []);
+            yield* Encoder.encode(stream, headers['content-transfer-encoding']?.toLowerCase() ?? []);
         }
     }
+
+    /**
+     * Encodes a complete header line, according to the current content type:
+     *
+     * * `message/rfc822` and other email types, and all multipart types except `multipart/form-data`: RFC 5322 and
+     *   RFC 2047. Non-ASCII values are Q-encoded according to the kind of header. ASCII values are not re-encoded and
+     *   their existing folds are kept.
+     * * `message/global` and `message/global-headers`: RFC 6532. UTF-8 values and existing folds are kept.
+     * * Everything else, such as `multipart/form-data` and `message/http`: Pass-through. The value, including UTF-8 and
+     *   existing folds, is kept exactly as-is and lines are never folded.
+     *
+     * In the RFC 5322 and RFC 6532 modes, every line longer than 998 UTF-8 bytes, ASCII or not, is folded again at
+     * spaces or tabs. If a line has no whitespace within its first 998 bytes, it is folded at the first whitespace
+     * after the limit instead, and a line with no whitespace at all is left too long.
+     *
+     * @param name   The header name.
+     * @param value  The raw, possibly folded, header value.
+     * @throws {TypeError} If the name or value is invalid, or if a non-ASCII value cannot be encoded.
+     * @returns      The header line, possibly folded across multiple lines.
+     */
+    private _encodeHeader(name: string, value: string): string {
+        const type     = this.contentType.type;
+        const unfolded = value.replace(/\r\n(?=[ \t])/g, '');
+        const header   = name.toLowerCase();
+
+        if (!/^[\x21-\x39\x3b-\x7e]+$/.test(name)) {
+            throw new TypeError(`Invalid header name: ${JSON.stringify(name)}`);
+        } else if (/[\x00-\x08\x0a-\x1f\x7f-\x9f]/.test(unfolded)) {
+            throw new TypeError(`Invalid control character in ${name} header value.`);
+        } else if (!rfc2047Types.test(type) && !rfc6532Types.test(type)) {
+            return `${name}: ${value}`;
+        }
+
+        // Keep original value and folds unless the value has to be encoded
+        const encoded = !/[^\t\x20-\x7e]/.test(unfolded) || rfc6532Types.test(type) ? value
+            : header === 'keywords'               ? new Keywords(unfolded, name).toString('Q')
+            : addressHeaders.test(header)         ? new AddressHeader(unfolded, name).toString('Q')
+            : header === 'content-type'           ? new ContentType(unfolded).toString()
+            : header === 'content-disposition'    ? new ContentDisposition(unfolded).toString()
+            : !asciiOnlyHeaders.test(header)      ? new EncodedWordHeader(unfolded, name).toString('Q')
+            : undefined;
+
+        if (encoded === undefined) {
+            throw new TypeError(`Non-ASCII characters are not allowed in ${name} header value.`);
+        }
+
+        return `${name}: ${encoded}`.split('\r\n').map((line) => {
+            const folded: string[] = [];
+            let bytes = Buffer.from(line);
+
+            while (bytes.length > 998) {
+                let split = Math.max(bytes.lastIndexOf(0x20, 998), bytes.lastIndexOf(0x09, 998));
+                if (split <= 0) split = bytes.findIndex((c, i) => i > 0 && (c === 0x20 || c === 0x09));
+                if (split <= 0) break;
+                folded.push(bytes.subarray(0, split).toString());
+                bytes = bytes.subarray(split);
+            }
+
+            return [...folded, bytes.toString()].join('\r\n');
+        }).join('\r\n');
+    }
+
 }
 
 interface DicerHeaders {
@@ -207,7 +312,7 @@ export class MultiPartParser extends Parser {
                     // eslint-disable-next-line no-async-promise-executor
                     values.push(new Promise(async (resolve, reject) => {
                         try {
-                            const headers     = Record(Object.entries(rawHeaders).map(([k, v]) => [k, v?.join(', ')])) as StringParams;
+                            const headers     = Record(Object.entries(rawHeaders).map(([k, v]) => [k, v?.join(', ')])) satisfies StringParams;
                             const type        = ContentType.create(headers['content-type'], MultiPartParser.defaultContentType);
                             const disposition = headers['content-disposition'] && new ContentDisposition(headers['content-disposition']) || undefined;
                             const name        = disposition?.param('name');
@@ -272,12 +377,11 @@ export class MultiPartParser extends Parser {
         const headers  = Record();
         const entries  = Array.isArray(data) ? data : data[FIELDS]
                          ?? Object.entries(data).map(([name, value]) => ({ name, value, type, headers }));
-        const message  = new ContentType('message/*');
         const boundary = this.contentType.param('boundary')!;
 
         for (const entry of entries) {
             yield Buffer.from(`\r\n--${boundary}\r\n`);
-            yield* new MessageParser(message, this.integers).serialize(entry);
+            yield* new MessageParser(this.contentType, this.integers).serialize(entry);
         }
 
         yield Buffer.from(`\r\n--${boundary}--\r\n`);
