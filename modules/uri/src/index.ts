@@ -21,6 +21,7 @@ export * from './uri';
 export * from './uri-types';
 
 export * as DBDriver from './database-driver';
+export { AuthSelector, HeadersSelector, ParamsSelector, SessionSelector, URIParams } from './selectors';
 
 // Register all built-in auth-schemes
 import './auth-schemes/basic';

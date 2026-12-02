@@ -438,7 +438,7 @@ export class WebService<Context> {
                         }
                     }
 
-                    res.writeHead(status, headers as OutgoingHttpHeaders);
+                    (res as ServerResponse).writeHead(status, headers as OutgoingHttpHeaders);
 
                     if (isReadableStream(body)) {
                         (res as ServerResponse).flushHeaders?.();

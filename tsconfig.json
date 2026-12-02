@@ -8,6 +8,7 @@
         { "path": "modules/uri-jdbc-protocol" },
         { "path": "modules/uri-mysql-protocol" },
         { "path": "modules/uri-postgres-protocol" },
+        { "path": "modules/uri-smtp-protocol" },
         { "path": "modules/uri-sqlite-protocol" },
         { "path": "modules/uri-tds-protocol" },
         { "path": "modules/uri-x4e-parser" },

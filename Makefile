@@ -15,6 +15,7 @@ $(NODE_MODULES):package.json modules/*/package.json website/package.json pnpm-lo
 build::		prepare								## Build all packages
 	$(MAKE) -C modules/uri build-deps
 	$(MAKE) -C modules/uri-jdbc-protocol build-deps
+	$(MAKE) -C modules/uri-smtp-protocol build-deps
 	pnpm exec tsc --build --verbose
 
 lint:		prepare								## Lint all sources with eslint
