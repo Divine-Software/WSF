@@ -62,11 +62,11 @@ const recordDescriptors: PropertyDescriptorMap = {
     [Symbol.toStringTag]: { value: 'Record' }
 };
 
-export function Record<T = any>(entries: Array<[PropertyKey, T]> | { [key: PropertyKey]: T } = []): { [k: string]: T; } {
+export function Record<T = any>(entries: Array<[PropertyKey, T]> | { [key: PropertyKey]: T } = [], caseInsensitive?: boolean): { [k: string]: T; } {
     entries = Array.isArray(entries) ? entries : Object.entries(entries);
 
     const descriptors: PropertyDescriptorMap = {
-        ...Object.fromEntries(entries.map(([prop, value]) => [ prop, { value, configurable: true, enumerable: true, writable: true }])),
+        ...Object.fromEntries(entries.map(([prop, value]) => [ caseInsensitive && typeof prop === 'string' ? prop.toLowerCase() : prop, { value, configurable: true, enumerable: true, writable: true }])),
         ...recordDescriptors,
     }
 
