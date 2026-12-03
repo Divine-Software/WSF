@@ -1,5 +1,11 @@
 # @divine/commons
 
+## 2.0.0-v2.1
+
+### Minor Changes
+
+- b3c0569: Record() can now make all props lowercase via caseInsensitive option.
+
 ## 2.0.0-v2.0
 
 ### Major Changes

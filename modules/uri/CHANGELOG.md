@@ -1,5 +1,17 @@
 # @divine/uri
 
+## 2.0.0-v2.15
+
+### Minor Changes
+
+- fb3b387: The MessageParser now outputs lower-case headers only and encodes email headers properly.
+
+### Patch Changes
+
+- d695651: StringParser will now always set charset when serializing.
+- Updated dependencies [b3c0569]
+  - @divine/commons@2.0.0-v2.1
+
 ## 2.0.0-v2.14
 
 ### Minor Changes

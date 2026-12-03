@@ -1,5 +1,11 @@
 # @divine/headers
 
+## 2.1.0-v2.2
+
+### Minor Changes
+
+- a8098cc: Add support for encoded-word headers and improve charset decoding.
+
 ## 2.1.0-v2.1
 
 ### Patch Changes

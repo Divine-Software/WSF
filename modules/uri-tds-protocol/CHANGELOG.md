@@ -1,5 +1,13 @@
 # @divine/uri-tds-protocol
 
+## 2.0.0-v2.1
+
+### Patch Changes
+
+- eacf8b6: Handle IPv6 hosts.
+- Updated dependencies [b3c0569]
+  - @divine/commons@2.0.0-v2.1
+
 ## 2.0.0-v2.0
 
 ### Major Changes
