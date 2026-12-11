@@ -1,5 +1,6 @@
 export * from './error';
 export * from './helpers';
+export * from './limits';
 export * from './request';
 export * from './resource';
 export * from './response';
