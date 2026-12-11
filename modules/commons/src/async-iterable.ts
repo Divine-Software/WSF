@@ -2,7 +2,7 @@
 
 import { Queue } from '@divine/synchronization';
 import { toString } from './strings';
-import { sleep, throwError } from './utilities';
+import { throwError } from './utilities';
 
 export interface ExtAsyncIterableIterator<T, TReturn, TNext> extends AsyncIterator<T, TReturn, TNext> {
     [Symbol.asyncIterator](): AsyncIterator<T, TReturn, TNext>;
@@ -123,14 +123,22 @@ export function unblocked<T, TReturn, TNext>(it: AsyncIterator<T, TReturn, TNext
                 next = g.next(...args);
             }
 
-            const nextOrVoid = await Promise.race([next, sleep(timeout)]);
+            let timer: ReturnType<typeof setTimeout> | undefined;
 
-            if (nextOrVoid) {
-                next = undefined;
-                return nextOrVoid;
-            }
-            else {
-                return { done: false as const, value: undefined };
+            try {
+                const nextOrVoid = await Promise.race([
+                    next,
+                    new Promise<void>((resolve) => { timer = setTimeout(resolve, timeout); }),
+                ]);
+
+                if (nextOrVoid) {
+                    next = undefined;
+                    return nextOrVoid;
+                } else {
+                    return { done: false as const, value: undefined };
+                }
+            } finally {
+                clearTimeout(timer);
             }
         },
 
