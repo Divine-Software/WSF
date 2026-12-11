@@ -75,8 +75,9 @@ export class WebRequest implements AuthSchemeRequest {
     private _payloadEncoder?: PayloadEncoder;
     private _payloadParser?: PayloadParser;
     private _body?: Promise<unknown>;
-    private _finalizers: Array<() => Promise<unknown>> = [];
+    private _finalizers: Array<() => unknown | Promise<unknown>> = [];
     private _maxContentLength: number;
+    private _abortController?: AbortController;
 
     /**
      * Parses the Node.js request based on configuration.
@@ -137,6 +138,31 @@ export class WebRequest implements AuthSchemeRequest {
     /** @returns `true` when the server has been shut down and the request has been aborted. */
     get aborted(): boolean {
         return this.incomingMessage.aborted;
+    }
+
+    /** @returns An {@link AbortSignal} that is aborted if the underlying client connection is aborted or closed before the request finishes. */
+    get signal(): AbortSignal {
+        if (!this._abortController) {
+            const controller = this._abortController = new AbortController();
+
+            if (this.aborted) {
+                controller.abort(new DOMException('Request aborted', 'AbortError'));
+            } else {
+                const onAbort = () => controller.abort(new DOMException('Request aborted', 'AbortError'));
+                const req = this.incomingMessage as Partial<IncomingMessage & Http2ServerRequest>;
+                const channel = 'stream' in req && req.stream ? req.stream : req.socket;
+
+                req.once?.('aborted', onAbort);
+                channel?.once?.('close', onAbort);
+
+                this.addFinalizer(() => {
+                    req.off?.('aborted', onAbort);
+                    channel?.off?.('close', onAbort);
+                });
+            }
+        }
+
+        return this._abortController.signal;
     }
 
     /**
@@ -270,22 +296,22 @@ export class WebRequest implements AuthSchemeRequest {
     }
 
     /**
-     * Registers a `Finalizable` object with this request.
+     * Registers a `Finalizable` object or callback function to be invoked when {@link close} is called.
      *
-     * Finalizers are functions that will be invoked as part of the {@link close} method and are used to free up
-     * temporary per-request resources.
+     * Finalizers are used to free up temporary per-request resources.
      *
-     * @param finalizable The `Finalizable` object whose finalizer should be called when this request is closed.
-     * @returns           The object that was passed is returned as-is.
+     * @param finalizer  A `Finalizable` object or callback function to run when this request is closed.
+     * @returns          The `finalizer` argument as-is.
      */
-    addFinalizer<T extends object>(finalizable: T & Finalizable): T {
-        const finalize = finalizable[FINALIZE];
+    addFinalizer<T extends Finalizable | (() => unknown | Promise<unknown>)>(finalizer: T): T {
+        const f: Finalizable | (() => unknown | Promise<unknown>) = finalizer;
+        const fn = typeof f === 'function' ? f : f[FINALIZE];
 
-        if (finalize) {
-            this._finalizers.push(finalize);
+        if (fn) {
+            this._finalizers.push(fn);
         }
 
-        return finalizable;
+        return finalizer;
     }
 
     /**
@@ -293,7 +319,8 @@ export class WebRequest implements AuthSchemeRequest {
      */
     async close(): Promise<void> {
         // Run all finalizers, but do propagate first error
-        await Promise.all(this._finalizers.map((finalize) => finalize()));
+        const finalizers = this._finalizers.splice(0);
+        await Promise.all(finalizers.map((finalize) => finalize()));
     }
 
     /** @returns A short description about this request, including request method, URL and content type. */

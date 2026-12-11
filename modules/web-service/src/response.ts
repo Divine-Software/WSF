@@ -1,6 +1,6 @@
 import { isOneOf, isReadableStream, Record } from '@divine/commons';
 import { Accept, AcceptCharset, ContentDisposition, ContentType, WWWAuthenticate } from '@divine/headers';
-import { BasicTypes, BufferParser, URI, SafeURIString } from '@divine/uri';
+import { BasicTypes, BufferParser, FINALIZE, Finalizable, URI, SafeURIString } from '@divine/uri';
 import { Readable } from 'stream';
 import { URL } from 'url';
 import { WebStatus } from './error';
@@ -15,6 +15,8 @@ const errorHeaders = Record([ ['content-type', 'text/plain; charset=utf-8'], ['v
 export class WebResponse<T extends BasicTypes = BasicTypes> {
     /** When this response was created. */
     public readonly timestamp = Date.now();
+
+    private _finalizers: Array<() => unknown | Promise<unknown>> = [];
 
     /**
      * Constructs a new response object.
@@ -40,11 +42,31 @@ export class WebResponse<T extends BasicTypes = BasicTypes> {
         return this;
     }
 
-    /** Closes the response by destroying the body, in case it is a readable stream. */
+    /**
+     * Registers a `Finalizable` object or callback function to be invoked when {@link close} is called.
+     *
+     * @param finalizer  A `Finalizable` object or callback function to run when this response is closed.
+     * @returns          The `finalizer` argument as-is.
+     */
+    addFinalizer<T extends Finalizable | (() => unknown | Promise<unknown>)>(finalizer: T): T {
+        const f: Finalizable | (() => unknown | Promise<unknown>) = finalizer;
+        const fn = typeof f === 'function' ? f : f[FINALIZE];
+
+        if (fn) {
+            this._finalizers.push(fn);
+        }
+
+        return finalizer;
+    }
+
+    /** Closes the response by destroying the body (if it is a readable stream) and invoking all registered finalizers. */
     async close(): Promise<void> {
         if (this.body instanceof Readable) {
             this.body.destroy();
         }
+
+        const finalizers = this._finalizers.splice(0);
+        await Promise.all(finalizers.map((finalize) => finalize()));
     }
 
     /**
