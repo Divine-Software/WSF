@@ -530,6 +530,42 @@ describe('ConcurrencyLimitFilter', () => {
         expect(req2.signal.aborted).toBe(true);
         await res2.close();
     });
+
+    it('closes the discarded EventStreamResponse source and releases the permit when an outer filter throws', async () => {
+        expect.assertions(3);
+        jest.spyOn(console, 'warn').mockImplementation(() => void 0);
+
+        const sem    = new Semaphore(1);
+        const pubsub = new PubSub<string>(10);
+        const ws     = new WebService({ sem, pubsub })
+            .addFilter(class extends WebFilterBase<{ sem: Semaphore; pubsub: PubSub<string> }> {
+                static path = /sse/;
+
+                async filter(next: () => Promise<WebResponse>): Promise<WebResponse> {
+                    await next();
+                    throw new WebError(WebStatus.FORBIDDEN, 'Denied');
+                }
+            })
+            .addFilter(class extends ConcurrencyLimitFilter<{ sem: Semaphore; pubsub: PubSub<string> }> {
+                static path = /sse/;
+
+                protected override getLimiter() {
+                    return this.context.sem;
+                }
+            })
+            .addResource(class extends WebResourceBase<{ sem: Semaphore; pubsub: PubSub<string> }> {
+                static path = /sse/;
+
+                async GET() {
+                    return this.context.pubsub.subscribe();
+                }
+            });
+
+        const denied = await dispatchRequest(ws, fakedReq('GET', '/sse'));
+        expect(denied.status).toBe(WebStatus.FORBIDDEN);
+        expect(pubsub.subscribers).toBe(0);
+        expect(sem.value).toBe(1);
+    });
 });
 
 describe('FairConcurrencyLimitFilter', () => {

@@ -212,13 +212,18 @@ export interface EventAttributes {
  * @template T The type of events to transmit.
  */
 export class EventStreamResponse<T = unknown> extends WebResponse<AsyncGenerator<EventStreamEvent | undefined>> {
-    private static async *_eventStream(source: AsyncIterable<any>, parser: PayloadParser, dataType?: ContentType | string, keepaliveTimeout: number | null = null, signal?: { aborted: boolean }): AsyncGenerator<EventStreamEvent | undefined> {
+    /** How far the response has progressed through its source: not started, streaming, or finished. */
+    private _phase: 'idle' | 'running' | 'done' = 'idle';
+
+    private async *_eventStream(source: AsyncIterable<any>, parser: PayloadParser, dataType?: ContentType | string, keepaliveTimeout: number | null = null, signal?: { aborted: boolean }): AsyncGenerator<EventStreamEvent | undefined> {
         const serialize = async (event: any): Promise<string> => {
             const [ stream, ct ] = parser.serialize(event, event[EVENT_FORMAT] ?? dataType);
             const serialized = isAsyncIterable(stream) ? await new BufferParser(ct).parse(stream) : stream;
 
             return serialized.toString(); // SSE is always UTF-8
         };
+
+        this._phase = 'running';
 
         try {
             source = keepaliveTimeout === null ? source : unblocked(source, keepaliveTimeout);
@@ -235,8 +240,11 @@ export class EventStreamResponse<T = unknown> extends WebResponse<AsyncGenerator
                     return;
                 }
             }
-        }
-        catch (err) {
+        } catch (err) {
+            if (signal?.aborted) {
+                return; // The client is gone (and that's what made the source fail), so there's nobody to tell
+            }
+
             try {
                 if (err instanceof WebError) {
                     yield { event: 'error', data: await serialize({ status: err.status, message: err.message }) };
@@ -245,11 +253,12 @@ export class EventStreamResponse<T = unknown> extends WebResponse<AsyncGenerator
                     console.error(`Unexpected EventStream error`, err);
                     yield { event: 'error', data: await serialize({ status: WebStatus.INTERNAL_SERVER_ERROR, message: `Unexpected EventStream error` }) };
                 }
-            }
-            catch (err2) {
+            } catch (err2) {
                 console.error(`Unexpected EventStream serialization error`, err2, err);
                 yield { event: 'error', data: String(err2) }; // Inform client of error serialization errors ... as text/plain
             }
+        } finally {
+            this._phase = 'done';
         }
     }
 
@@ -277,7 +286,7 @@ export class EventStreamResponse<T = unknown> extends WebResponse<AsyncGenerator
      * @param parser           The {@link PayloadParser} to use for serializing the events. Default is {@link Parser}.
      */
     constructor(source: AsyncIterable<T | T & EventAttributes | undefined | null>, dataType?: ContentType | string, headers?: WebResponseHeaders, keepaliveTimeout?: number | null, signal?: { aborted: boolean }, parser: PayloadParser = Parser) {
-        super(WebStatus.OK, EventStreamResponse._eventStream(source, parser, dataType, keepaliveTimeout, signal), {
+        super(WebStatus.OK, null, {
             'content-type':      'text/event-stream',
             'connection':        'close',
             'cache-control':     'no-store',
@@ -285,5 +294,24 @@ export class EventStreamResponse<T = unknown> extends WebResponse<AsyncGenerator
             'transfer-encoding': 'identity',
             ...headers
         });
+
+        this.body = this._eventStream(source, parser, dataType, keepaliveTimeout, signal);
+
+        // Closing the response must also close a source that is still open (a PubSub subscription, say)
+        const it = source as Partial<AsyncIterator<unknown>>;
+
+        if (typeof it.return === 'function') {
+            this.addFinalizer(() => {
+                if (this._phase === 'idle') {
+                    // Never started, so nothing is in flight and return() settles right away
+                    return it.return!();
+                } else if (this._phase === 'running') {
+                    // A pending next() blocks return() until the next event arrives, which may be never
+                    void Promise.resolve().then(() => it.return!()).catch(() => undefined);
+                }
+
+                return undefined;
+            });
+        }
     }
 }
