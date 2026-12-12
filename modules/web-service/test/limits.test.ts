@@ -1,6 +1,6 @@
-import { FairSemaphore, KeyedPool, RateLimiter, Semaphore } from '@divine/synchronization';
+import { FairSemaphore, KeyedPool, PubSub, RateLimiter, Semaphore } from '@divine/synchronization';
 import { EventEmitter } from 'events';
-import { ConcurrencyLimitFilter, FairConcurrencyLimitFilter, RateLimitFilter, RateLimitHandle, WebArguments, WebError, WebFilterBase, WebRequest, WebResponse, WebResponseHeaders, WebService, WebStatus } from '../src';
+import { ConcurrencyLimitFilter, FairConcurrencyLimitFilter, RateLimitFilter, RateLimitHandle, WebArguments, WebError, WebFilterBase, WebRequest, WebResourceBase, WebResponse, WebResponseHeaders, WebService, WebStatus } from '../src';
 import { fakedReq } from './test-utils';
 
 async function dispatchRequest<T>(ws: WebService<T>, request: WebRequest) {
@@ -490,6 +490,45 @@ describe('ConcurrencyLimitFilter', () => {
         const closedReq = fakedReq('GET', '/outer');
         Object.assign(closedReq.incomingMessage, { aborted: false, socket: { closed: true, destroyed: true } });
         expect(closedReq.signal.aborted).toBe(true);
+    });
+
+    it('keeps WebRequest.signal armed until webres.close(), which also aborts it', async () => {
+        expect.assertions(7);
+
+        const pubsub = new PubSub<string>(10);
+        const ws     = new WebService({ pubsub })
+            .addResource(class extends WebResourceBase<{ pubsub: PubSub<string> }> {
+                static path = /sse/;
+
+                async GET() {
+                    return this.context.pubsub.subscribe();
+                }
+            });
+
+        // 1. WebRequest.signal remains armed after dispatchRequest() until webres.close(), which also aborts it
+        const emitter = new EventEmitter();
+        const req = fakedReq('GET', '/sse');
+        Object.assign(req.incomingMessage, { socket: emitter });
+
+        const res = await ws.dispatchRequest(req);
+        expect(req.signal.aborted).toBe(false);
+        expect(emitter.listenerCount('close')).toBe(1);
+
+        await res.close();
+        expect(emitter.listenerCount('close')).toBe(0);
+        expect(req.aborted).toBe(true);
+
+        // 2. A disconnect while the response is open is seen by both aborted and signal
+        const emitter2 = new EventEmitter();
+        const req2 = fakedReq('GET', '/sse');
+        Object.assign(req2.incomingMessage, { socket: emitter2 });
+
+        const res2 = await ws.dispatchRequest(req2);
+        expect(req2.aborted).toBe(false);
+        emitter2.emit('close');
+        expect(req2.aborted).toBe(true);
+        expect(req2.signal.aborted).toBe(true);
+        await res2.close();
     });
 });
 

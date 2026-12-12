@@ -485,6 +485,8 @@ export class WebService<Context> {
      * @returns An HTTP response to be sent to the client.
      */
     async dispatchRequest(webreq: WebRequest): Promise<WebResponse> {
+        let webres: WebResponse;
+
         try {
             // Compile merged pattern
             if (!this._resourcePattern) {
@@ -494,29 +496,23 @@ export class WebService<Context> {
 
             // Match incoming request
             const match = this._resourcePattern.exec(webreq.url.pathname);
+            const matched = match && Object.keys(this._resources).find((r) => match[Number(r)] !== undefined);
 
-            if (match) {
-                // Find resource that matched
-                // eslint-disable-next-line @typescript-eslint/no-for-in-array
-                for (const r in this._resources) {
-                    if (match[r] !== undefined) {
-                        return await this._handleResource(webreq, this._resources[r], Number(r), match);
-                    }
-                }
+            if (match && matched !== undefined) {
+                webres = await this._handleResource(webreq, this._resources[Number(matched)], Number(matched), match);
+            } else {
+                const resourceNotFound = async () => {
+                    throw new WebError(WebStatus.NOT_FOUND, `No resource matches the path '${webreq.url.pathname}'.`);
+                };
+
+                webres = await this._handleFilters(webreq, resourceNotFound, resourceNotFound);
             }
+        } catch (err) {
+            webres = await this._handleException(err, webreq);
+        }
 
-            const resourceNotFound = async () => {
-                throw new WebError(WebStatus.NOT_FOUND, `No resource matches the path '${webreq.url.pathname}'.`);
-            };
-
-            return await this._handleFilters(webreq, resourceNotFound, resourceNotFound);
-        }
-        catch (err) {
-            return await this._handleException(err, webreq);
-        }
-        finally {
-            await webreq.close();
-        }
+        webres.addFinalizer(() => webreq.close());
+        return webres;
     }
 
     private async _handleError(_err: Error | unknown, errorHandler?: WebErrorHandler<Context> | ((err: Error, context: Context) => void)) {

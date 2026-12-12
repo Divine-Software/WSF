@@ -76,6 +76,7 @@ export class WebRequest implements AuthSchemeRequest {
     private _payloadParser?: PayloadParser;
     private _body?: Promise<unknown>;
     private _finalizers: Array<() => unknown | Promise<unknown>> = [];
+    private _closed = false;
     private _maxContentLength: number;
     private _abortController?: AbortController;
 
@@ -135,22 +136,32 @@ export class WebRequest implements AuthSchemeRequest {
         return stream ? (stream[CONNECTION_CLOSING] === true || 'closed' in stream && stream.closed === true) : false;
     }
 
-    /** @returns `true` when the server has been shut down and the request has been aborted. */
+    /**
+     * @returns `true` when work bound to this request is no longer useful, because the client has disconnected or the
+     *          request has been closed. Useful for stopping long-running work like event streams. Always equal to
+     *          `signal.aborted`.
+     */
     get aborted(): boolean {
-        return this.incomingMessage.aborted;
+        return this.signal.aborted;
     }
 
-    /** @returns An {@link AbortSignal} that is aborted if the underlying client connection is aborted or closed before the request finishes. */
+    /**
+     * @returns An {@link AbortSignal} that is aborted as soon as work bound to this request is no longer useful, that
+     *          is, when the client disconnects or the request is closed, whichever comes first. Pass it to whatever
+     *          you start on behalf of the request. It is the push version of {@link aborted}.
+     */
     get signal(): AbortSignal {
         if (!this._abortController) {
             const controller = this._abortController = new AbortController();
+            const req = this.incomingMessage as Partial<IncomingMessage & Http2ServerRequest>;
+            const channel = 'stream' in req && req.stream ? req.stream : req.socket;
 
-            if (this.aborted) {
+            if (this._closed) {
+                controller.abort(new DOMException('Request closed', 'AbortError'));
+            } else if (req.aborted || channel?.closed || channel?.destroyed) {
                 controller.abort(new DOMException('Request aborted', 'AbortError'));
             } else {
                 const onAbort = () => controller.abort(new DOMException('Request aborted', 'AbortError'));
-                const req = this.incomingMessage as Partial<IncomingMessage & Http2ServerRequest>;
-                const channel = 'stream' in req && req.stream ? req.stream : req.socket;
 
                 req.once?.('aborted', onAbort);
                 channel?.once?.('close', onAbort);
@@ -315,9 +326,13 @@ export class WebRequest implements AuthSchemeRequest {
     }
 
     /**
-     * Closes this request and frees up all resources held by it by invoking all registered finalizers.
+     * Closes this request: aborts {@link signal} (so work bound to it can stop) and frees up all resources held by it
+     * by invoking all registered finalizers.
      */
     async close(): Promise<void> {
+        this._closed = true;
+        this._abortController?.abort(new DOMException('Request closed', 'AbortError'));
+
         // Run all finalizers, but do propagate first error
         const finalizers = this._finalizers.splice(0);
         await Promise.all(finalizers.map((finalize) => finalize()));
