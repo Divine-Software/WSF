@@ -553,29 +553,35 @@ export class WebService<Context> {
     private async _handleFilters(webreq: WebRequest, resource: () => Promise<WebResource>, resourceHandler: () => Promise<WebResponses>): Promise<WebResponse> {
         const matches = this._filters.map((desc) => ({ ctor: desc.filter, match: desc.pattern.exec(webreq.url.pathname)! })).filter((desc) => desc.match);
         const nextflt = async (): Promise<WebResponse> => {
+            let inner: WebResponse | undefined;
+            let final: WebResponse | undefined;
+
             try {
                 const active = matches.shift();
                 const params = active && new WebArguments(regExpParams(active.match, 0, active.match.length, ''), webreq);
                 const result = active
-                    ? await new active.ctor(this.context, params!).filter(nextflt, params!, resource)
+                    ? await new active.ctor(this.context, params!).filter(async () => inner = await nextflt(), params!, resource)
                     : await resourceHandler();
 
                 if (result instanceof WebResponse) {
-                    return result;
+                    return final = result;
                 } else if (isAsyncIterable(result) && !isReadableStream(result)) {
-                    return new EventStreamResponse(result, undefined, undefined, this.webServiceConfig.eventStreamKeepalive, {
+                    return final = new EventStreamResponse(result, undefined, undefined, this.webServiceConfig.eventStreamKeepalive, {
                         get aborted() { return webreq.closing || webreq.aborted; },
                     }, this.webServiceConfig.payloadParser);
                 } else {
-                    return new WebResponse(result !== null ? WebStatus.OK : WebStatus.NO_CONTENT, result);
+                    return final = new WebResponse(result !== null ? WebStatus.OK : WebStatus.NO_CONTENT, result);
                 }
-            }
-            catch (err) {
+            } catch (err) {
                 try {
-                    return await this._handleError(err, this._errorHandler);
+                    return final = await this._handleError(err, this._errorHandler);
                 }
                 catch (err) {
-                    return this._handleException(err, webreq);
+                    return final = await this._handleException(err, webreq);
+                }
+            } finally {
+                if (inner && inner !== final) {
+                    await inner.close(); // Explicit close of superceeded response
                 }
             }
         };

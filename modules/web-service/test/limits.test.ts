@@ -1,6 +1,6 @@
 import { FairSemaphore, KeyedPool, RateLimiter, Semaphore } from '@divine/synchronization';
 import { EventEmitter } from 'events';
-import { ConcurrencyLimitFilter, FairConcurrencyLimitFilter, RateLimitFilter, RateLimitHandle, WebArguments, WebError, WebRequest, WebResponse, WebResponseHeaders, WebService, WebStatus } from '../src';
+import { ConcurrencyLimitFilter, FairConcurrencyLimitFilter, RateLimitFilter, RateLimitHandle, WebArguments, WebError, WebFilterBase, WebRequest, WebResponse, WebResponseHeaders, WebService, WebStatus } from '../src';
 import { fakedReq } from './test-utils';
 
 async function dispatchRequest<T>(ws: WebService<T>, request: WebRequest) {
@@ -439,6 +439,57 @@ describe('ConcurrencyLimitFilter', () => {
         expect((await dispatchRequest(ws, abortedReq)).status).toBe(WebStatus.INTERNAL_SERVER_ERROR);
 
         await held.close();
+    });
+
+    it('closes inner WebResponse and releases permits when an outer filter throws or replaces it', async () => {
+        expect.assertions(6);
+        jest.spyOn(console, 'warn').mockImplementation(() => void 0);
+
+        const pool = new KeyedPool((_key: string) => new Semaphore(1));
+        const ws = new WebService({ pool })
+            .addFilter(class extends WebFilterBase<{ pool: KeyedPool<string, Semaphore> }> {
+                static path = /outer/;
+
+                async filter(next: () => Promise<WebResponse>) {
+                    await next();
+
+                    if (this.args.string('@x-mode', null) === 'throw') {
+                        throw new WebError(WebStatus.FORBIDDEN, 'Blocked by outer filter');
+                    } else {
+                        return new WebResponse(WebStatus.ACCEPTED, 'replaced');
+                    }
+                }
+            })
+            .addFilter(class extends ConcurrencyLimitFilter<{ pool: KeyedPool<string, Semaphore> }> {
+                static path = /outer/;
+
+                protected override getLimiter() {
+                    return this.context.pool;
+                }
+            })
+            .addResource(class {
+                static path = /outer/;
+
+                async GET() {
+                    return 'ok';
+                }
+            });
+
+        const thrown = await dispatchRequest(ws, fakedReq('GET', '/outer', { 'x-mode': 'throw' }));
+        expect(thrown.status).toBe(WebStatus.FORBIDDEN);
+        await new Promise((r) => setImmediate(r));
+        expect(pool.size).toBe(0);
+
+        const replaced = await dispatchRequest(ws, fakedReq('GET', '/outer', { 'x-mode': 'replace' }));
+        expect(replaced.status).toBe(WebStatus.ACCEPTED);
+        expect(replaced.body!.toString()).toBe('replaced');
+        await new Promise((r) => setImmediate(r));
+        expect(pool.size).toBe(0);
+
+        // Pre-closed/destroyed socket (with aborted=false) yields an already-aborted WebRequest.signal
+        const closedReq = fakedReq('GET', '/outer');
+        Object.assign(closedReq.incomingMessage, { aborted: false, socket: { closed: true, destroyed: true } });
+        expect(closedReq.signal.aborted).toBe(true);
     });
 });
 
