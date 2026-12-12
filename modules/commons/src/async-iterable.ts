@@ -142,7 +142,20 @@ export function unblocked<T, TReturn, TNext>(it: AsyncIterator<T, TReturn, TNext
             }
         },
 
-        return: g.return ? (u) => g.return!(u) : undefined,
+        return: g.return ? async (value) => {
+            const pending = next;
+
+            if (pending) {
+                next = undefined;
+
+                // g.return() would wait for the pending g.next(), which may never settle, so close g when it does
+                void pending.then(() => g.return!(value), () => g.return!(value)).catch(() => undefined);
+
+                return { done: true as const, value: await value as TReturn };
+            } else {
+                return g.return!(value);
+            }
+        } : undefined,
         throw:  g.throw  ? (e) => g.throw!(e)  : undefined,
 
         [Symbol.asyncIterator]: () => ag,
