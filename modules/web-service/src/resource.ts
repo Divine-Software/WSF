@@ -25,11 +25,16 @@ export type WebErrorHandler<Context> = (err: Error, context: Context) => Promise
  * @template Context The type of the WebService context.
  */
 export interface WebFilterCtor<Context> {
-    /** A regular expression that is used when checking if this filter should process a given request. */
+    /**
+     * A regular expression used to check whether this filter should process a given request.
+     *
+     * Matched relative to the {@link WebService} mount point as a prefix; must not start with `^` or `\/`, nor end
+     * with `$`.
+     */
     path: RegExp;
 
     /**
-     * Constructs a filter instance. Invoked by {@link WebService} when a filter's path matches the request path.
+     * Constructs a filter instance. Invoked by {@link WebService} once per matching request.
      *
      * @param context The WebService context.
      * @param args    The request arguments.
@@ -41,7 +46,11 @@ export interface WebFilterCtor<Context> {
 /**
  * The instance side of a web filter.
  *
- * Filters are used to modify or enhance the behaviour of resources.
+ * Filters are intended for cross-cutting concerns that apply across multiple resources (such as authentication, CORS,
+ * service-wide rate limiting, or payload serialization). Logic specific to a single resource's internal state or HTTP
+ * methods generally belongs in the {@link WebResource} itself.
+ *
+ * A new filter instance is created for each matching request, so storing per-request state on `this` is safe.
  */
 export interface WebFilter {
     /**
@@ -88,11 +97,16 @@ export abstract class WebFilterBase<Context> implements WebFilter {
  * @template Context The type of the WebService context.
  */
 export interface WebResourceCtor<Context> {
-    /** A regular expression that is used when checking if this filter should process a given request. */
+    /**
+     * A regular expression used to check whether this resource matches a given request.
+     *
+     * Matched against the full path relative to the {@link WebService} mount point (automatically anchored with `^`
+     * and `$`); must not start with `^` or `\/`, nor end with `$`.
+     */
     path: RegExp;
 
     /**
-     * Constructs a resource instance. Invoked by {@link WebService} when a resource's path matches the request path.
+     * Constructs a resource instance. Invoked by {@link WebService} once per matching request.
      *
      * @param context The WebService context.
      * @param args    The request arguments.
@@ -104,19 +118,26 @@ export interface WebResourceCtor<Context> {
 /**
  * The instance side of a web resource.
  *
- * Resources are objects that produces results based on the HTTP request method. All methods in this interface are
- * optional. You should implement the methods that are applicable to your resource.
+ * Resources produce responses based on the HTTP request method. All methods in this interface are optional; implement
+ * only the ones applicable to your resource.
+ *
+ * A new resource instance is constructed for each request, so storing per-request state (such as loaded entities,
+ * authorization state, or cleanup/refund callbacks) on `this` is safe and idiomatic. The lifecycle for a matched
+ * request is: `new Resource(context, args)` → {@link init} → method handler (`GET`/`POST`/etc. or automatic `OPTIONS`)
+ * → {@link catch} (if `init` or the handler throws) → {@link close}.
  */
 export interface WebResource {
     /**
-     * Initializes the resource object. This method acts like an asynchronous constructor.
+     * Initializes the resource object. This method acts like an asynchronous constructor and runs before HTTP method
+     * dispatch (including for `HEAD` and `OPTIONS` requests).
      *
      * @param args The request arguments.
      */
     init?(args: WebArguments): Promise<void>;
 
     /**
-     * Invoked when the request has been fully processed. Useful for clean-up tasks.
+     * Invoked in a `finally` block after the request handler (and {@link catch}, if called) finishes. Useful for
+     * clean-up tasks.
      */
     close?(): Promise<void>;
 
@@ -204,10 +225,13 @@ export interface WebResource {
     default?(args: WebArguments): Promise<WebResponses>;
 
     /**
-     * A resource-specific error handler. Will be invoked whenever one of the other methods (expcect {@link close})
-     * throws an exception.
+     * A resource-specific error handler. Invoked whenever {@link init} or a request method handler (everything except
+     * {@link close}) throws an exception.
      *
-     * @param err
+     * May return a {@link WebResponse} to handle the error directly, or perform per-request cleanup (such as refunding
+     * a rate-limit charge) and rethrow to delegate to the {@link WebService} error handler.
+     *
+     * @param err The error that was thrown.
      */
     catch?(err: Error): WebResponse | Promise<WebResponse>;
 }

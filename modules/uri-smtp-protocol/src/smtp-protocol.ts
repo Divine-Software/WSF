@@ -6,6 +6,14 @@ import { hostname } from 'os';
 import { SecureContextOptions } from 'tls';
 import SMTPConnection, { SMTPConnectionSendInfo } from './private/smtp-connection';
 
+// [RFC 2045](https://www.rfc-editor.org/info/rfc2045/): MIME Format of Internet Message Bodies
+// [RFC 2047](https://www.rfc-editor.org/info/rfc2047/): MIME Message Header Extensions for Non-ASCII Text
+// [RFC 2231](https://www.rfc-editor.org/info/rfc2231/): MIME Parameter Value and Encoded Word Extensions
+// [RFC 5322](https://www.rfc-editor.org/info/rfc5322/): Internet Message Format
+// [RFC 6531](https://www.rfc-editor.org/info/rfc6531/): SMTP Extension for Internationalized Email
+// [RFC 6532](https://www.rfc-editor.org/info/rfc6532/): Internationalized Email Headers
+// [RFC 6854](https://www.rfc-editor.org/info/rfc6854/): Update to Internet Message Format to Allow Group Syntax in the "From:" and "Sender:" Header Fields
+
 /** SMTP-specific Params. */
 export interface SMTPParams extends URIParams {
     hostname?: string;
