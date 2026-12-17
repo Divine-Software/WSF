@@ -1,7 +1,11 @@
+import { expect } from '@std/expect';
+import { afterEach, describe, it, mock } from 'node:test';
 import { FairSemaphore, KeyedPool, PubSub, RateLimiter, Semaphore } from '@divine/synchronization';
 import { EventEmitter } from 'events';
 import { ConcurrencyLimitFilter, FairConcurrencyLimitFilter, RateLimitFilter, RateLimitHandle, WebArguments, WebError, WebFilterBase, WebRequest, WebResourceBase, WebResponse, WebResponseHeaders, WebService, WebStatus } from '../src';
 import { fakedReq } from './test-utils';
+
+afterEach(() => mock.restoreAll());
 
 async function dispatchRequest<T>(ws: WebService<T>, request: WebRequest) {
     return (await ws.dispatchRequest(request)).serialize(request);
@@ -23,8 +27,7 @@ describe('RateLimitFilter', () => {
     });
 
     it('enforces per-key limits and returns 429 with Retry-After', async () => {
-        expect.assertions(7);
-        jest.spyOn(console, 'warn').mockImplementation(() => void 0);
+        mock.method(console, 'warn', () => void 0);
 
         const limiter = makeLimiter(2, 10_000);
         const ws = new WebService({ limiter })
@@ -63,8 +66,6 @@ describe('RateLimitFilter', () => {
     });
 
     it('bypasses rate limiting when getLimiter or getKey returns undefined', async () => {
-        expect.assertions(3);
-
         const limiter = makeLimiter(1, 10_000);
         const ws = new WebService({ limiter })
             .addFilter(class extends RateLimitFilter<{ limiter: RateLimiter }> {
@@ -92,8 +93,7 @@ describe('RateLimitFilter', () => {
     });
 
     it('refunds quota when shouldRefund returns true', async () => {
-        expect.assertions(5);
-        jest.spyOn(console, 'warn').mockImplementation(() => void 0);
+        mock.method(console, 'warn', () => void 0);
 
         const limiter = makeLimiter(1, 10_000);
         const ws = new WebService({ limiter })
@@ -134,8 +134,6 @@ describe('RateLimitFilter', () => {
     });
 
     it('supports customizing allowed and limited responses in toWebResponse()', async () => {
-        expect.assertions(4);
-
         const limiter = makeLimiter(2, 10_000);
         const ws = new WebService({ limiter })
             .addFilter(class extends RateLimitFilter<{ limiter: RateLimiter }> {
@@ -172,9 +170,8 @@ describe('RateLimitFilter', () => {
     });
 
     it('waits for quota when getTimeout > 0 and aborts if the client disconnects', async () => {
-        expect.assertions(4);
-        jest.spyOn(console, 'warn').mockImplementation(() => void 0);
-        jest.spyOn(console, 'debug').mockImplementation(() => void 0);
+        mock.method(console, 'warn', () => void 0);
+        mock.method(console, 'debug', () => void 0);
 
         const limiter = makeLimiter(1, 50);
         const ws = new WebService({ limiter })
@@ -242,8 +239,7 @@ describe('RateLimitFilter', () => {
 
 describe('ConcurrencyLimitFilter', () => {
     it('holds Semaphore permits until response.close() and rejects excess with 429', async () => {
-        expect.assertions(6);
-        jest.spyOn(console, 'warn').mockImplementation(() => void 0);
+        mock.method(console, 'warn', () => void 0);
 
         const sem = new Semaphore(1);
         const ws  = new WebService({ sem })
@@ -284,8 +280,7 @@ describe('ConcurrencyLimitFilter', () => {
     });
 
     it('limits per key with KeyedPool<string, Semaphore> and releases pool entries on close()', async () => {
-        expect.assertions(6);
-        jest.spyOn(console, 'warn').mockImplementation(() => void 0);
+        mock.method(console, 'warn', () => void 0);
 
         const pool = new KeyedPool((_key: string) => new Semaphore(1));
         const ws   = new WebService({ pool })
@@ -329,9 +324,8 @@ describe('ConcurrencyLimitFilter', () => {
     });
 
     it('waits when getTimeout > 0 and aborts if the client disconnects', async () => {
-        expect.assertions(3);
-        jest.spyOn(console, 'warn').mockImplementation(() => void 0);
-        jest.spyOn(console, 'debug').mockImplementation(() => void 0);
+        mock.method(console, 'warn', () => void 0);
+        mock.method(console, 'debug', () => void 0);
 
         const sem = new Semaphore(1);
         const ws  = new WebService({ sem })
@@ -378,9 +372,8 @@ describe('ConcurrencyLimitFilter', () => {
     });
 
     it('supports bypassing, custom toWebResponse() with value, default getKey(), and pre-aborted requests', async () => {
-        expect.assertions(8);
-        jest.spyOn(console, 'warn').mockImplementation(() => void 0);
-        jest.spyOn(console, 'debug').mockImplementation(() => void 0);
+        mock.method(console, 'warn', () => void 0);
+        mock.method(console, 'debug', () => void 0);
 
         const pool = new KeyedPool((_key: string) => new Semaphore(1));
         const values: number[] = [];
@@ -442,8 +435,7 @@ describe('ConcurrencyLimitFilter', () => {
     });
 
     it('closes inner WebResponse and releases permits when an outer filter throws or replaces it', async () => {
-        expect.assertions(6);
-        jest.spyOn(console, 'warn').mockImplementation(() => void 0);
+        mock.method(console, 'warn', () => void 0);
 
         const pool = new KeyedPool((_key: string) => new Semaphore(1));
         const ws = new WebService({ pool })
@@ -493,8 +485,6 @@ describe('ConcurrencyLimitFilter', () => {
     });
 
     it('keeps WebRequest.signal armed until webres.close(), which also aborts it', async () => {
-        expect.assertions(7);
-
         const pubsub = new PubSub<string>(10);
         const ws     = new WebService({ pubsub })
             .addResource(class extends WebResourceBase<{ pubsub: PubSub<string> }> {
@@ -532,8 +522,7 @@ describe('ConcurrencyLimitFilter', () => {
     });
 
     it('closes the discarded EventStreamResponse source and releases the permit when an outer filter throws', async () => {
-        expect.assertions(3);
-        jest.spyOn(console, 'warn').mockImplementation(() => void 0);
+        mock.method(console, 'warn', () => void 0);
 
         const sem    = new Semaphore(1);
         const pubsub = new PubSub<string>(10);
@@ -570,8 +559,6 @@ describe('ConcurrencyLimitFilter', () => {
 
 describe('FairConcurrencyLimitFilter', () => {
     it('queues fairly across flows with FairSemaphore', async () => {
-        expect.assertions(3);
-
         const sem   = new FairSemaphore(1);
         const order: string[] = [];
         const ws    = new WebService({ sem })
@@ -624,8 +611,7 @@ describe('FairConcurrencyLimitFilter', () => {
     });
 
     it('supports KeyedPool<K, FairSemaphore> with separate key and flow ID', async () => {
-        expect.assertions(4);
-        jest.spyOn(console, 'warn').mockImplementation(() => void 0);
+        mock.method(console, 'warn', () => void 0);
 
         const pool = new KeyedPool((_tenant: string) => new FairSemaphore(1));
         const ws   = new WebService({ pool })
@@ -667,8 +653,6 @@ describe('FairConcurrencyLimitFilter', () => {
     });
 
     it('uses remoteAddress as default flow ID and supports non-string flow IDs', async () => {
-        expect.assertions(4);
-
         const defaultSem = new FairSemaphore(1);
         const defaultWs = new WebService({ sem: defaultSem })
             .addFilter(class extends FairConcurrencyLimitFilter<{ sem: FairSemaphore }> {

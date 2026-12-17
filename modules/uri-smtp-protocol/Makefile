@@ -1,3 +1,5 @@
+include ../../variables.mk
+
 all:		build
 
 prepare:
@@ -12,7 +14,8 @@ build/src/private/smtp-connection.js:	node_modules/nodemailer/package.json
 	pnpm exec esbuild nodemailer/lib/smtp-connection --bundle --platform=node --format=cjs --target=node22 --outfile=$@
 
 test:		build
-	pnpm exec jest
+	mkdir -p coverage
+	pnpm exec node $(NODE_TEST_OPTS) 'build/test/**/*.test.js'
 
 clean:
 	rm -rf build coverage

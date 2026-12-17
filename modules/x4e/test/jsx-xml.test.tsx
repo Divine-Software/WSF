@@ -3,6 +3,8 @@
 /** @jsx     jsx4XML.element */
 /** @jsxFrag jsx4XML.fragment */
 
+import { expect } from '@std/expect';
+import { describe, it } from 'node:test';
 import { Node } from '@xmldom/xmldom';
 import { jsx4XML, XMLList } from '../src';
 
@@ -10,8 +12,6 @@ void jsx4XML;
 
 describe('jsx', () => {
     it('works', () => {
-        expect.assertions(1);
-
         interface FooProp {
             name: string;
             X: number;

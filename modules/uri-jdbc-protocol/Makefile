@@ -1,3 +1,5 @@
+include ../../variables.mk
+
 all:		build
 
 prepare:
@@ -12,7 +14,8 @@ build/%.class:	%.java
 	mkdir -p $(dir $@) && javac -d $(dir $@) $<
 
 test:		build
-	pnpm exec jest
+	mkdir -p coverage
+	pnpm exec node $(NODE_TEST_OPTS) 'build/test/**/*.test.js'
 
 clean:
 	rm -rf build coverage

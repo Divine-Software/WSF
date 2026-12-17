@@ -1,5 +1,4 @@
 import pluginJs from '@eslint/js';
-import pluginJest from 'eslint-plugin-jest';
 import pluginJsDoc from 'eslint-plugin-jsdoc';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
@@ -11,7 +10,7 @@ export default [
     },
 
     {
-        plugins: { jsdoc: pluginJsDoc, jest: pluginJest },
+        plugins: { jsdoc: pluginJsDoc },
     },
 
     {
@@ -29,7 +28,6 @@ export default [
     ...tseslint.configs.stylistic,
     // ...tseslint.configs.stylisticTypeCheckedOnly,
     pluginJsDoc.configs['flat/recommended-typescript'],
-    pluginJest.configs['flat/recommended'],
 
     {
         rules: {
@@ -75,7 +73,6 @@ export default [
             'jsdoc/tag-lines': 0,
 
             // Custom settings
-            'jest/prefer-expect-assertions': 'error',
             '@typescript-eslint/return-await': [ 'error', 'error-handling-correctness-only' ],
             '@typescript-eslint/naming-convention': ['error', {
                     selector: 'memberLike',
@@ -89,6 +86,12 @@ export default [
                     leadingUnderscore: 'allow',
                 },
             ],
+        },
+    },
+    {
+        files: ['modules/*/test/**/*.{ts,mts,cts,tsx}'],
+        rules: {
+            '@typescript-eslint/no-floating-promises': 0,
         },
     },
 ];

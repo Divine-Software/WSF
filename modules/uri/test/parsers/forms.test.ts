@@ -1,3 +1,5 @@
+import { expect } from '@std/expect';
+import { describe, it } from 'node:test';
 import { ContentDisposition, ContentType } from '@divine/headers';
 import { Parser, FormData, FIELDS, MultiPartData, CacheURI, MimeMessage } from '../../src';
 import { Record } from '@divine/commons';
@@ -6,8 +8,6 @@ describe('the FormParser class', () => {
     const ct = 'application/x-www-form-urlencoded';
 
     it('handles empty input', async () => {
-        expect.assertions(6);
-
         const empty = await Parser.parse<FormData>('', ct);
         expect(Object.keys(empty)).toHaveLength(0);
         expect(empty[FIELDS]).toHaveLength(0);
@@ -22,8 +22,6 @@ describe('the FormParser class', () => {
     });
 
     it('parses query strings', async () => {
-        expect.assertions(13);
-
         const parsed = await Parser.parse<FormData>('?foo&bar=&dupe=1%201&dupe=2+2', ct);
         expect(Object.keys(parsed)).toHaveLength(3);
         expect(parsed[FIELDS]).toHaveLength(4);
@@ -43,8 +41,6 @@ describe('the FormParser class', () => {
     });
 
     it('serializes empty objects', async () => {
-        expect.assertions(4);
-
         const [ empty1 ] = (await Parser.serializeToBuffer({}, ct))
         expect(empty1.toString()).toBe('');
 
@@ -59,8 +55,6 @@ describe('the FormParser class', () => {
     });
 
     it('serializes query strings', async () => {
-        expect.assertions(3);
-
         const [ object ] = (await Parser.serializeToBuffer({ 'a': 10, b: 'string & space', c: null, d: undefined, e: [ 'array', 'items'] }, ct))
         expect(object.toString()).toBe('a=10&b=string+%26+space&c=null&d=undefined&e=array%2Citems');
 
@@ -115,8 +109,6 @@ content-type: text/markdown\r
 describe('the MultiPartParser class', () => {
 
     it('decodes & re-encodes multipart data', async () => {
-        expect.assertions(8);
-
         const ct = `multipart/foobar; boundary=${boundary}`;
         const decoded = await Parser.parse<MultiPartData>(multipart, ct);
         expect(decoded[FIELDS]![0].headers).toStrictEqual(Record());
@@ -140,8 +132,6 @@ describe('the MultiPartParser class', () => {
     });
 
     it('handles multipart/form-data messages from streams', async () => {
-        expect.assertions(2);
-
         const ct  = 'multipart/form-data; boundary=---------------------------361616418439485539163961981474';
         const uri = CacheURI.create(ct);
         await uri.save(formdata);
@@ -166,8 +156,6 @@ Body
 
 describe('the MessageParser class', () => {
     it('decodes JavaMail messages correctly', async () => {
-        expect.assertions(7);
-
         const decoded = await Parser.parse<MimeMessage>(javamail, 'message/rfc822');
         expect(decoded.type.type).toBe('text/plain');
         expect(decoded.type.param('name')).toBe('Hallå där 😀');
@@ -184,7 +172,6 @@ describe('the MessageParser class', () => {
     });
 
     it('rejects header injection but allows valid folding', async () => {
-        expect.assertions(3);
         await expect(Parser.serializeToBuffer({ headers: { Subject: 'hello\r\nBcc: victim@example.com' }, value: '' }, 'message/rfc822'))
             .rejects.toThrow(/Invalid control character/);
         await expect(Parser.serializeToBuffer({ headers: { 'Subject\r\nBcc': 'hello' }, value: '' }, 'message/rfc822'))
@@ -194,7 +181,6 @@ describe('the MessageParser class', () => {
     });
 
     it('validates normalized header names and values in pass-through mode', async () => {
-        expect.assertions(3);
         const [ normalized ] = await Parser.serializeToBuffer({ headers: { '\u212aey': 'hello' } }, 'message/http');
         expect(normalized.toString()).toBe('key: hello\r\n\r\n');
 
@@ -205,7 +191,6 @@ describe('the MessageParser class', () => {
     });
 
     it('keeps original folds unless the value is encoded or a line is too long', async () => {
-        expect.assertions(2);
         const [ encoded ] = await Parser.serializeToBuffer({ headers: { Subject: 'hallå\r\n där' } }, 'message/rfc822');
         const [ refolded ] = await Parser.serializeToBuffer({ headers: { Subject: 'a\r\n ' + 'x '.repeat(500) } }, 'message/rfc822');
 
@@ -214,7 +199,6 @@ describe('the MessageParser class', () => {
     });
 
     it('rejects control characters in header values before encoding', async () => {
-        expect.assertions(8);
         for (const value of ['"å\0"', '"å\n"', '"å\x7f"', '"å\\\r"', 'a\u0080b', 'a\u0085b', 'a\u009fb']) {
             await expect(Parser.serializeToBuffer({ headers: { Subject: value } }, 'message/rfc822'))
                 .rejects.toThrow(/Invalid control character in subject header value/);
@@ -225,7 +209,6 @@ describe('the MessageParser class', () => {
     });
 
     it('retains content type without a body and applies transfer encoding case-insensitively', async () => {
-        expect.assertions(2);
         const [ empty ] = await Parser.serializeToBuffer({ headers: { 'Content-Type': 'text/plain' } }, 'message/rfc822');
         const [ encoded ] = await Parser.serializeToBuffer({
             headers: { 'Content-Type': 'text/plain', 'Content-Transfer-Encoding': 'BASE64' },
@@ -238,7 +221,6 @@ describe('the MessageParser class', () => {
 
 
     it('passes ASCII values through without decoding encoded-words', async () => {
-        expect.assertions(1);
         const from = '=?UTF-8?Q?Caf=C3=A9?= <cafe@example.com>';
         const [ serialized ] = await Parser.serializeToBuffer({ headers: { From: from } }, 'message/rfc822');
 
@@ -246,7 +228,6 @@ describe('the MessageParser class', () => {
     });
 
     it('serializes Keywords as separate phrases', async () => {
-        expect.assertions(1);
         const [ serialized ] = await Parser.serializeToBuffer({
             headers: { Keywords: 'café, "research, development", plain' },
         }, 'message/rfc822');
@@ -258,7 +239,6 @@ describe('the MessageParser class', () => {
         (await Parser.serializeToBuffer({ headers }, type))[0].toString().slice(0, -4);
 
     it('folds only header lines exceeding 998 bytes', async () => {
-        expect.assertions(5);
         const value   = 'x'.repeat(989);
         const unicode = 'å\t'.repeat(400);
         const folded  = await serializeHeaders({ Subject: unicode }, 'message/global');
@@ -271,7 +251,6 @@ describe('the MessageParser class', () => {
     });
 
     it('always uses Q encoding for headers', async () => {
-        expect.assertions(1);
         const [ serialized ] = await Parser.serializeToBuffer({
             headers: { Subject: 'café', 'Content-Transfer-Encoding': 'base64' },
             value:   'Hello',
@@ -281,7 +260,6 @@ describe('the MessageParser class', () => {
     });
 
     it('defaults to base64 for non-7bit leaf bodies in email types', async () => {
-        expect.assertions(7);
         const text = { 'Content-Type': 'text/plain' };
         const body = async (value: unknown, headers: { [name: string]: string } = text, type = 'message/rfc822') =>
             (await Parser.serializeToBuffer({ headers, value }, type))[0].toString();
@@ -300,7 +278,6 @@ describe('the MessageParser class', () => {
     });
 
     it('encodes non-ASCII values according to the kind of header', async () => {
-        expect.assertions(4);
         expect(await serializeHeaders({ To: 'Café <cafe@example.com>, Team: a@x.com;' }))
             .toBe('to: =?UTF-8?Q?Caf=C3=A9?= <cafe@example.com>, Team: a@x.com;');
         expect(await serializeHeaders({ 'Content-Disposition': 'attachment; filename="café.txt"' }))
@@ -311,7 +288,6 @@ describe('the MessageParser class', () => {
     });
 
     it('uses HTTP header rules for multipart/form-data parts', async () => {
-        expect.assertions(4);
         await expect(serializeHeaders({ Subject: 'a\r\nBcc: victim@example.com' }, 'message/*')).rejects.toThrow(/Invalid control character/);
         await expect(serializeHeaders({ 'Subject\r\nBcc': 'a' }, 'message/http')).rejects.toThrow(/Invalid header name/);
         const disposition = `form-data; name="file"; filename="${'å'.repeat(600)}"`;
@@ -322,7 +298,6 @@ describe('the MessageParser class', () => {
     });
 
     it('uses MIME header rules for multipart types except form-data', async () => {
-        expect.assertions(4);
         const headers = { 'Content-Disposition': 'attachment; filename="café.txt"' };
         const [ mixed ] = await Parser.serializeToBuffer([{ headers, value: '' }], 'multipart/mixed; boundary=b');
         const [ unknown ] = await Parser.serializeToBuffer([{ headers, value: '' }], 'multipart/x-custom; boundary=b');
@@ -338,7 +313,6 @@ describe('the MessageParser class', () => {
     });
 
     it('folds long ASCII headers during serialization without encoding', async () => {
-        expect.assertions(3);
         const value = 'hello world '.repeat(200);
         const [ serialized ] = await Parser.serializeToBuffer({ headers: { Subject: value } }, 'message/rfc822');
         const header = serialized.toString().slice(0, -4);

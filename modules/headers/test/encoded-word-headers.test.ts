@@ -1,8 +1,9 @@
+import { expect } from '@std/expect';
+import { describe, it } from 'node:test';
 import { AddressHeader, EncodedWordHeader, Keywords, Mailbox } from '../src';
 
 describe('the EncodedWordHeader class', () => {
     it('decodes encoded-words', () => {
-        expect.assertions(4);
         expect(new EncodedWordHeader('=?UTF-8?Q?Hall=C3=A5_d=C3=A4r?= och =?utf-8?b?8J+YgA==?=', 'Subject').value).toBe('Hallå där och 😀');
         expect(new EncodedWordHeader('=?ISO-8859-1*sv?Q?Hall=E5?= \r\n =?UTF-8?Q?_d=C3=A4r?=', 'Subject').value).toBe('Hallå där');
         expect(new EncodedWordHeader('=?UTF-8?Q?=F0=9F?= =?UTF-8?Q?=98=80?=', 'Subject').value).toBe('😀');
@@ -10,14 +11,12 @@ describe('the EncodedWordHeader class', () => {
     });
 
     it('decodes other charsets with TextDecoder', () => {
-        expect.assertions(3);
         expect(new EncodedWordHeader('=?windows-1251?Q?=CF=F0=E8=E2=E5=F2?=', 'Subject').value).toBe('Привет');
         expect(new EncodedWordHeader('=?ISO-2022-JP?B?GyRCJEskTyQ3GyhC?=', 'Subject').value).toBe('にはし');
         expect(new EncodedWordHeader('=?x-unknown?Q?Hall=E5?=', 'Subject').value).toBe('Hallå');
     });
 
     it('encodes only when needed, unless forced', () => {
-        expect.assertions(4);
         expect(new EncodedWordHeader('hello\tworld', 'Subject').toString()).toBe('hello\tworld');
         expect(new EncodedWordHeader('hello', 'Subject').toString('B', true)).toBe('=?UTF-8?B?aGVsbG8=?=');
         expect(new EncodedWordHeader('Hallå där', 'Subject').toString('Q')).toBe('=?UTF-8?Q?Hall=C3=A5_d=C3=A4r?=');
@@ -25,7 +24,6 @@ describe('the EncodedWordHeader class', () => {
     });
 
     it('encodes ASCII text that looks like an encoded-word to preserve round-trips', () => {
-        expect.assertions(3);
         const source  = '=?UTF-8?Q?=3D=3FUTF-8=3FQ=3Fx=3F=3D?=';
         const value   = new EncodedWordHeader(source, 'Subject').value;
         const encoded = new EncodedWordHeader(source, 'Subject').toString();
@@ -37,7 +35,6 @@ describe('the EncodedWordHeader class', () => {
     });
 
     it('round-trips long values within RFC 2047 limits', () => {
-        expect.assertions(6);
         for (const method of ['B', 'Q'] as const) {
             const value   = 'Hallå där 😀 '.repeat(20);
             const encoded = new EncodedWordHeader(value, 'Subject').toString(method);
@@ -50,7 +47,6 @@ describe('the EncodedWordHeader class', () => {
     });
 
     it('parses keyword lists without splitting commas inside phrases', () => {
-        expect.assertions(3);
         const keywords = new Keywords('=?UTF-8?Q?caf=C3=A9?=, "research, development", plain (comment, ignored)');
 
         expect(keywords.keywords).toEqual(['café', 'research, development', 'plain']);
@@ -59,12 +55,10 @@ describe('the EncodedWordHeader class', () => {
     });
 
     it('parses a complete, folded header value', () => {
-        expect.assertions(1);
         expect(new Keywords('one,\r\n =?UTF-8?Q?caf=C3=A9?= ,\r\n\t"two, three"').keywords).toEqual(['one', 'café', 'two, three']);
     });
 
     it('sets keywords and folds the complete list', () => {
-        expect.assertions(5);
         const keywords = new Keywords('');
         const values = ['ä'.repeat(30), 'b'.repeat(70), 'quoted, text with  spaces '.repeat(4).trim(), 'ö'];
 
@@ -80,7 +74,6 @@ describe('the EncodedWordHeader class', () => {
     });
 
     it('does not decode encoded-word syntax inside a quoted keyword', () => {
-        expect.assertions(4);
         const keyword = new Keywords('"=?UTF-8?Q?x?="');
 
         expect(keyword.keywords).toEqual(['=?UTF-8?Q?x?=']);
@@ -91,7 +84,6 @@ describe('the EncodedWordHeader class', () => {
     });
 
     it('handles nested comments and escaped delimiters when parsing keywords', () => {
-        expect.assertions(2);
         const source = String.raw`one (outer " (middle (inner, ignored)) \) still), "two, \"three\" and \\four", five`;
         const keywords = new Keywords(source);
         const values = ['one', String.raw`two, "three" and \four`, 'five'];
@@ -101,7 +93,6 @@ describe('the EncodedWordHeader class', () => {
     });
 
     it('keeps encoded-word runs intact while checking phrase boundaries', () => {
-        expect.assertions(2);
         const source = '=?UTF-8?Q?one,two?=, =?UTF-8?Q?three?=\r\n\t=?UTF-8?Q?_four?=, prefix=?UTF-8?Q?x?= =?UTF-8?Q?tail?=';
 
         expect(new Keywords(source).keywords).toEqual(['one,two', 'three four', 'prefix=?UTF-8?Q?x?= tail']);
@@ -112,7 +103,6 @@ describe('the EncodedWordHeader class', () => {
 
 describe('the Mailbox class', () => {
     it('parses and serializes a single mailbox', () => {
-        expect.assertions(6);
         expect(new Mailbox('John Q. Public <john@example.com>').toString()).toBe('"John Q. Public" <john@example.com>');
         const mailbox = new Mailbox('=?UTF-8?Q?=C3=85sa?= <"åsa doe"@example.se>');
         expect([mailbox.name, mailbox.address]).toEqual(['Åsa', '"åsa doe"@example.se']);
@@ -140,7 +130,6 @@ describe('the AddressHeader class', () => {
     );
 
     it('parses groups and mailboxes', () => {
-        expect.assertions(5);
         const header = new AddressHeader(source, 'to');
 
         expect(groupData(header)).toEqual(groups);
@@ -151,7 +140,6 @@ describe('the AddressHeader class', () => {
     });
 
     it('replaces all groups when setting mailboxes', () => {
-        expect.assertions(2);
         const header = new AddressHeader(source, 'to');
 
         header.mailboxes = ['a@x.com', new Mailbox('Bee <b@x.com>')];
@@ -161,7 +149,6 @@ describe('the AddressHeader class', () => {
     });
 
     it('serializes groups and folds the complete list', () => {
-        expect.assertions(4);
         const header = new AddressHeader(source, 'reply-to')
             .setGroup('Ländergruppe', [`${'ö'.repeat(40)} <x@y.se>`])
             .setGroup('Team', undefined);

@@ -1,3 +1,5 @@
+import { expect } from '@std/expect';
+import { describe, it } from 'node:test';
 import { unblocked } from '../src';
 
 async function settles(promise: Promise<unknown>, timeout = 1_000) {
@@ -15,8 +17,6 @@ async function settles(promise: Promise<unknown>, timeout = 1_000) {
 
 describe('unblocked', () => {
     it('yields undefined while the source is waiting, then the next value', async () => {
-        expect.assertions(2);
-
         let wake!: () => void;
         const ready = new Promise<void>((resolve) => { wake = resolve; });
 
@@ -33,8 +33,6 @@ describe('unblocked', () => {
     });
 
     it('returns at once while the source is waiting, and closes the source when it wakes up', async () => {
-        expect.assertions(4);
-
         let wake!: () => void;
         let closed = false;
         const ready = new Promise<void>((resolve) => { wake = resolve; });
@@ -60,8 +58,6 @@ describe('unblocked', () => {
     });
 
     it('lets for await exit while the source is waiting', async () => {
-        expect.assertions(1);
-
         async function* source() {
             await new Promise(() => undefined); // Never wakes up
             yield 'never seen';
@@ -79,8 +75,6 @@ describe('unblocked', () => {
     });
 
     it('returns normally when no next() is pending', async () => {
-        expect.assertions(2);
-
         let closed = false;
 
         async function* source() {

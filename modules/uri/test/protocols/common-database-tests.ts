@@ -1,8 +1,7 @@
-/* eslint-disable jest/no-conditional-expect */
-/* eslint-disable jest/no-export */
-/* eslint-disable jest/no-standalone-expect */
 /* eslint-disable jsdoc/require-jsdoc */
 
+import { expect } from '@std/expect';
+import { after, before, describe, it } from 'node:test';
 import { createHash } from 'crypto';
 import { DatabaseURI, DBError, DBParamsSelector, DBQuery, dbRef, FIELDS, q, UNWRAP, unwrap, URI, wrap } from '../../src';
 import { DBDataTable, DT_METADATA, DTError, DTRecordMetadata, DTTableMetadata, noAuth, Precondition } from '../../src/datatable';
@@ -145,7 +144,7 @@ export function describeCommonDBTest(def: CommonDBTestParams): void {
         return obj;
     }
 
-    describe(`the ${def.name} driver`, () => {
+    describe(`the ${def.name} driver`, { timeout: 15_000 }, () => {
         const db = def.uri.addSelector<DBParamsSelector>({ params: {
             dbRefExtensionHandler(table, fn, args) {
                 if (table.join('.') === 'dt' && fn === 'get' && args.length === 1) {
@@ -158,9 +157,7 @@ export function describeCommonDBTest(def: CommonDBTestParams): void {
 
         let hasTC = false;
 
-        jest.setTimeout(15000);
-
-        beforeAll(async () => {
+        before(async () => {
             await db.query(
                 q`drop table if exists "dt"`,
                 q`drop table if exists "dv"`,
@@ -175,13 +172,11 @@ export function describeCommonDBTest(def: CommonDBTestParams): void {
             hasTC = db.protocol !== 'mysql:' || parseFloat((await db.query<any>`select version()`)[0].version) >= 8;
         });
 
-        afterAll(async () => {
+        after(async () => {
             await db.close();
         });
 
         it('inserts and selects all supported datatypes', async () => {
-            expect.assertions(16);
-
             const values = def.enableDT.serial ? defined({ ...columns, serial: undefined }) : columns;
             await db.query`insert into "dt" ${q.values(values)}`;
 
@@ -189,7 +184,7 @@ export function describeCommonDBTest(def: CommonDBTestParams): void {
             expect(res).toHaveLength(1);
 
             def.enableDT.serial ?
-                expect(res[0].serial).toBeGreaterThan(BigInt(0)) :
+                expect(res[0].serial > 0n).toBe(true) :
                 expect(res[0].serial).toBe(columns.serial);
             expect(res[0].uuid      ).toBe(columns.uuid);
             expect(res[0].int       ).toBe(def.enableDT.int ? columns.int : BigInt(columns.int!));
@@ -208,8 +203,6 @@ export function describeCommonDBTest(def: CommonDBTestParams): void {
         });
 
         it('builds and executes queries', async () => {
-            expect.assertions(14);
-
             await db.query`insert into ${q.quote('dt')} ${q.values({ text: '🐈 2', double: 10 })}`;
             const res = await db.query<(DataTypes[])>(
                 q('insert into "dt" ("text", "double") values ({t}, {d})', { t: '🐈 1', d: 11 }),
@@ -236,8 +229,6 @@ export function describeCommonDBTest(def: CommonDBTestParams): void {
         });
 
         it('returns insert/update/delete metadata', async () => {
-            expect.assertions(11);
-
             const { [FIELDS]: [ rs1 ] } = await db.query`insert into "dt" ("text") values ('md1'), ('md2'), ('md3')`;
 
             const { [FIELDS]: [ rs2 ] } = def.returning
@@ -265,8 +256,6 @@ export function describeCommonDBTest(def: CommonDBTestParams): void {
         });
 
         it('provides result set metadata', async () => {
-            expect.assertions(27);
-
             await db.query(q`insert into "j" values (10)`,
                            q`insert into "dt" ("text", "int") values ('j', 10)`);
 
@@ -320,8 +309,6 @@ export function describeCommonDBTest(def: CommonDBTestParams): void {
         });
 
         it('handles transactions', async () => {
-            expect.assertions(14);
-
             await expect(db.query(async () => {
                 await db.$`#dt`.append({ text: '🦮 1.1' });
 
@@ -375,10 +362,7 @@ export function describeCommonDBTest(def: CommonDBTestParams): void {
             expect(t2a).toStrictEqual(t2e);
         });
 
-        it('recovers automatically from transaction deadlocks', async () => {
-            expect.assertions(4);
-            jest.setTimeout(30_000);
-
+        it('recovers automatically from transaction deadlocks', { timeout: 30_000 }, async () => {
             let currentStep = 1;
             const step = async (current: number) => {
                 while (currentStep < current) {
@@ -454,8 +438,6 @@ export function describeCommonDBTest(def: CommonDBTestParams): void {
         });
 
         it('parses and executes common DB references', async () => {
-            expect.assertions(26);
-
             const a1 = await db.$`#dt`.append<DataTypes | undefined> ({ text: 'dbref1' });
             const a2 = await db.$`#dt`.append<DataTypes[]>([{ text: 'dbref2' }, { text: 'dbref3' }]);
             const k1 = a1[FIELDS][0].rowKey ?? unwrap(a1)?.serial;
@@ -516,8 +498,6 @@ export function describeCommonDBTest(def: CommonDBTestParams): void {
         });
 
         it('parses and executes load() DB references', async () => {
-            expect.assertions(12);
-
             await db.$`#dt`.append([
                 { text: 'dbref-load', real: 2 },
                 { text: 'dbref-load', real: 1 },
@@ -551,8 +531,6 @@ export function describeCommonDBTest(def: CommonDBTestParams): void {
         });
 
         (def.upsert === 'no' ? it.skip : it)('parses and executes save() DB references', async () => {
-            expect.assertions(def.upsert === 'no' ? 0 : 10);
-
             const db1 = def.upsert !== 'with-key'    ? db.$`#dt` : db.$`#dt[serial]`;
             const db2 = def.upsert !== 'without-key' ? db.$`#dt[serial]` : db.$`#dt`;
 
@@ -582,7 +560,6 @@ export function describeCommonDBTest(def: CommonDBTestParams): void {
         });
 
         (def.defaultVal ? it : it.skip)('inserts defaults for undefined values', async () => {
-            expect.assertions(4);
             const keyedUpsert = [ 'yes', 'with-key' ].includes(def.upsert);
             const primeUpsert = [ 'yes', 'without-key' ].includes(def.upsert);
 
@@ -620,8 +597,6 @@ export function describeCommonDBTest(def: CommonDBTestParams): void {
         });
 
         it('handles basic DataTable entity ops', async () => {
-            expect.assertions(34);
-
             const dv = new CommonDataTable(def, db, 'dv', 'id');
             dv.enableReturnRecord = true;
 
@@ -688,8 +663,6 @@ export function describeCommonDBTest(def: CommonDBTestParams): void {
         });
 
         it('handles basic DataTable list ops', async () => {
-            expect.assertions(32);
-
             const dv = new CommonDataTable(def, db, 'dv', 'id');
 
             const i1 = await dv.info();
@@ -750,8 +723,6 @@ export function describeCommonDBTest(def: CommonDBTestParams): void {
         });
 
         it('handles conditional DataTable entity ops', async () => {
-            expect.assertions(12);
-
             const dv = new CommonDataTable(def, db, 'dv', 'id');
 
             await expect(dv.save(noAuth,   'cond-entity', { req: 'cond-entity' }, new Precondition('present'))).rejects.toThrow('precondition-failed');
@@ -779,8 +750,6 @@ export function describeCommonDBTest(def: CommonDBTestParams): void {
         });
 
         it('handles conditional DataTable list ops', async () => {
-            expect.hasAssertions();
-
             const dv = new CommonDataTable(def, db, 'dv', 'id');
 
             // tableMetadata() not supported, so all strong conditions should fail

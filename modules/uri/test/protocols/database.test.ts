@@ -1,3 +1,5 @@
+import { expect } from '@std/expect';
+import { describe, it } from 'node:test';
 import { q } from '../../src';
 
 describe('query', () => {
@@ -6,8 +8,6 @@ describe('query', () => {
     }
 
     it('build simple queries', () => {
-        expect.assertions(7);
-
         expect(q`select 10`.toString()).toBe('select 10');
 
         expect(q`select ${10}`.toString()).toBe('select «10»');
@@ -21,8 +21,6 @@ describe('query', () => {
     });
 
     it('handles nested queries', () => {
-        expect.assertions(21);
-
         const nest0 = q`nest10`;
         const nest1 = q`nest${10}`;
         const nest2 = q`${10}`;

@@ -1,3 +1,5 @@
+import { expect } from '@std/expect';
+import { describe, it } from 'node:test';
 import { ContentType } from '@divine/headers';
 import { URI } from '../../src';
 import { Record } from '@divine/commons';
@@ -9,8 +11,6 @@ describe('data URIs', () => {
     const typeParam = new URI('data:text/plain;foo=%22bar;charset=iso-8859-1%22;charset=UTF-8,%c3%85');
 
     it('supports info', async () => {
-        expect.assertions(4);
-
         expect(await briefNote.info()).toStrictEqual({
             uri:    briefNote,
             name:   '',
@@ -41,8 +41,6 @@ describe('data URIs', () => {
     });
 
     it('loads', async () => {
-        expect.assertions(4);
-
         expect(String(await briefNote.load())).toStrictEqual('A brief note');
         expect(await jsonNote.load()).toStrictEqual(Record({
             title: 'A brief note',
@@ -53,8 +51,6 @@ describe('data URIs', () => {
     });
 
     it('saves', async () => {
-        expect.assertions(6);
-
         const briefNote2 = new URI(briefNote);
         const jsonNote2  = new URI(jsonNote);
         const greekChar2 = new URI(greekChar);
@@ -80,8 +76,6 @@ describe('data URIs', () => {
     });
 
     it('appends', async () => {
-        expect.assertions(4);
-
         const percent = new URI('data:,Hello');
         const base64  = new URI('data:text/plain;base64,SGVsbG8=');
 

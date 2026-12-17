@@ -15,16 +15,9 @@
     "build/package*",
     "src"
   ],
-  "jest": {
-    "testEnvironment": "node",
-    "testMatch": [
-      "<rootDir>/build/test/**/*.test.js"
-    ],
-    "collectCoverage": true
-  },
   "dependencies": {
     "@divine/commons": "workspace:^",
-    "@divine/synchronization": "^1.2.1",
+    "@divine/synchronization": "catalog:",
     "@indutny/dicer": "~0.3.2",
     "iconv-lite": "~0.7.2",
     "mime-types": "^3.0.2",
@@ -53,6 +46,6 @@
     "ts-pegjs": "^4.2.1"
   },
   "engines": {
-    "node": ">= 22"
+    "node": ">= 22.12"
   }
 }

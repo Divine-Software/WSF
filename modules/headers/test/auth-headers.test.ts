@@ -1,9 +1,9 @@
+import { expect } from '@std/expect';
+import { describe, it } from 'node:test';
 import { AuthHeader, Authorization, WWWAuthenticate } from '../src';
 
 describe('the AuthScheme class', () => {
     it('handles empty headers', () => {
-        expect.assertions(7);
-
         const auths = WWWAuthenticate.create(',Dummy,,Basic,');
 
         expect(auths).toHaveLength(2);
@@ -17,8 +17,6 @@ describe('the AuthScheme class', () => {
     })
 
     it('parses Basic credentials', () => {
-        expect.assertions(4);
-
         const auth = new Authorization('Basic Zm9vOmJhcjpubw==');
 
         expect(auth instanceof AuthHeader).toBe(true);
@@ -28,8 +26,6 @@ describe('the AuthScheme class', () => {
     })
 
     it('parses imagined Params credentials', () => {
-        expect.assertions(9);
-
         const auths = WWWAuthenticate.create('Params a=A,b="B",  C   =  " C " ,d=",D" e="\\"E\\\\\\"\\\\" ,');
         const auth = auths[0];
 

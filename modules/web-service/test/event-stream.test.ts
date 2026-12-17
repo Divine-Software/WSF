@@ -1,3 +1,5 @@
+import { expect } from '@std/expect';
+import { describe, it, mock } from 'node:test';
 import { PubSub } from '@divine/synchronization';
 import { EventStreamResponse } from '../src';
 import { fakedReq } from './test-utils';
@@ -20,8 +22,6 @@ const eventsOf = (res: EventStreamResponse<unknown>) => res.body as AsyncGenerat
 
 describe('EventStreamResponse', () => {
     it('does not hang close() while the source is waiting for its next event', async () => {
-        expect.assertions(5);
-
         const pubsub = new PubSub<string>(10);
         const res    = new EventStreamResponse(pubsub.subscribe());
         const first  = eventsOf(res).next(); // Starts the stream, which then waits for an event
@@ -39,9 +39,7 @@ describe('EventStreamResponse', () => {
     });
 
     it('wakes a source bound to the request signal when the response is closed', async () => {
-        expect.assertions(4);
-
-        const error  = jest.spyOn(console, 'error').mockImplementation(() => void 0);
+        const error  = mock.method(console, 'error', () => void 0);
         const pubsub = new PubSub<string>(10);
         const req    = fakedReq('GET', '/sse');
         const res    = new EventStreamResponse(pubsub.subscribe({ signal: req.signal }), undefined, undefined, null, {
@@ -60,13 +58,11 @@ describe('EventStreamResponse', () => {
         expect(await settles(first)).toBe(true);
         await nextTick();
         expect(pubsub.subscribers).toBe(0);
-        expect(error).not.toHaveBeenCalled();
-        error.mockRestore();
+        expect(error.mock.callCount()).toBe(0);
+        error.mock.restore();
     });
 
     it('closes a source that was never started', async () => {
-        expect.assertions(2);
-
         const pubsub = new PubSub<string>(10);
         const res    = new EventStreamResponse(pubsub.subscribe());
 
@@ -76,9 +72,7 @@ describe('EventStreamResponse', () => {
     });
 
     it('ends quietly when the source fails because the client went away', async () => {
-        expect.assertions(2);
-
-        const error  = jest.spyOn(console, 'error').mockImplementation(() => void 0);
+        const error  = mock.method(console, 'error', () => void 0);
         const signal = { aborted: false };
         const events = [];
 
@@ -93,14 +87,12 @@ describe('EventStreamResponse', () => {
         }
 
         expect(events).toHaveLength(1);
-        expect(error).not.toHaveBeenCalled();
-        error.mockRestore();
+        expect(error.mock.callCount()).toBe(0);
+        error.mock.restore();
     });
 
     it('still reports source failures to clients that are still there', async () => {
-        expect.assertions(3);
-
-        const error  = jest.spyOn(console, 'error').mockImplementation(() => void 0);
+        const error  = mock.method(console, 'error', () => void 0);
         const events = [];
 
         async function* source() {
@@ -114,7 +106,7 @@ describe('EventStreamResponse', () => {
 
         expect(events).toHaveLength(2);
         expect(events[1]).toMatchObject({ event: 'error' });
-        expect(error).toHaveBeenCalledTimes(1);
-        error.mockRestore();
+        expect(error.mock.callCount()).toBe(1);
+        error.mock.restore();
     });
 });

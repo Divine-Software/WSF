@@ -232,15 +232,15 @@ Other previously identified API follow-ups, separate from RFC compliance:
 From the repository root, run each command in its own shell:
 
 ```sh
-make -C modules/uri-smtp-protocol build && cd modules/uri-smtp-protocol && pnpm exec jest --runInBand --coverage=false
+make -C modules/uri-smtp-protocol test
 ```
 
 ```sh
-make -C modules/headers build && cd modules/headers && pnpm exec jest --runInBand --coverage=false
+make -C modules/headers test
 ```
 
 ```sh
-make -C modules/uri build && cd modules/uri && pnpm exec jest --runInBand --coverage=false test/parsers/forms
+make -C modules/uri build && pnpm exec node --test modules/uri/build/test/parsers/forms.test.js
 ```
 
 These passing suites are a baseline, not a complete conformance suite. Update

@@ -1,9 +1,9 @@
+import { expect } from '@std/expect';
+import { describe, it } from 'node:test';
 import { html, NS_XHTML, xhtml, XML, xml, XMLList } from '../src';
 
 describe('x4e', () => {
     it('can create objects', () => {
-        expect.assertions(4);
-
         const x = xml`<people class="example">
                 <person id="1"><name>sam</name></person>
                 <person id="2"><name>elizabeth</name></person>
@@ -16,8 +16,6 @@ describe('x4e', () => {
     });
 
     it('can compare objects', () => {
-        expect.assertions(15);
-
         const e1a = xml`<e1 a1a="attrib-1" a1b='0'>
                 text child
                 <!-- comment -->

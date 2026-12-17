@@ -1,10 +1,10 @@
 /// <reference lib="dom" /> Required for fetch
+import { expect } from '@std/expect';
+import { describe, it } from 'node:test';
 import { WebArguments, WebResource, WebServer, WebService } from '../src';
 
 describe('The WebServer', () => {
     it('should keep track of initial and default services', () => {
-        expect.assertions(9);
-
         const svc1 = new WebService(1);
         const svc2 = new WebService("string");
         const svc3 = new WebService({});
@@ -31,8 +31,6 @@ describe('The WebServer', () => {
     });
 
     it('should be able to dispatch a request and return a response', async () => {
-        expect.assertions(2);
-
         const srv = new WebServer('localhost', 7357, new WebService(null, {
                 console: {},
             }).addResource(class implements WebResource {

@@ -1,3 +1,5 @@
+import { expect } from '@std/expect';
+import { describe, it } from 'node:test';
 import { randomBytes } from 'crypto';
 import { Encoder } from '../src';
 
@@ -36,27 +38,23 @@ describe('the Encoder class', () => {
         'x-gzip',
     ];
 
-    it.each(encodings)('encodes and decodes binary data as %s', async (encoding) => {
-        expect.assertions(1);
+    for (const encoding of encodings) {
+        it(`encodes and decodes binary data as ${encoding}`, async () => {
+            const data = randomBytes(Math.round(Math.random() * 8192));
+            const result = await join(Encoder.decode(Encoder.encode(randomChunkSize(data), encoding), encoding));
 
-        const data = randomBytes(Math.round(Math.random() * 8192));
-        const result = await join(Encoder.decode(Encoder.encode(randomChunkSize(data), encoding), encoding));
+            expect(result).toStrictEqual(data);
+        });
 
-        expect(result).toStrictEqual(data);
-    });
+        it(`encodes and decodes text data as ${encoding}`, async () => {
+            const data = Buffer.from(randomBytes(Math.round(Math.random() * 8192)).toString('base64').replace(/\//g, '\r\n').replace(/\+/g, ' '));
+            const result = await join(Encoder.decode(Encoder.encode(randomChunkSize(data), encoding), encoding));
 
-    it.each(encodings)('encodes and decodes text data as %s', async (encoding) => {
-        expect.assertions(1);
-
-        const data = Buffer.from(randomBytes(Math.round(Math.random() * 8192)).toString('base64').replace(/\//g, '\r\n').replace(/\+/g, ' '));
-        const result = await join(Encoder.decode(Encoder.encode(randomChunkSize(data), encoding), encoding));
-
-        expect(result).toStrictEqual(data);
-    });
+            expect(result).toStrictEqual(data);
+        });
+    }
 
     it('encodes quoted-printable whitespace', async () => {
-        expect.assertions(4);
-
         expect(await join(Encoder.encode('',     'quoted-printable'))).toStrictEqual(Buffer.from(''));
         expect(await join(Encoder.encode('\n',   'quoted-printable'))).toStrictEqual(Buffer.from('=0A'));
         expect(await join(Encoder.encode('\r',   'quoted-printable'))).toStrictEqual(Buffer.from('=0D'));
@@ -64,8 +62,6 @@ describe('the Encoder class', () => {
     })
 
     it('decodes quoted-printable whitespace', async () => {
-        expect.assertions(4);
-
         expect(await join(Encoder.decode('',     'quoted-printable'))).toStrictEqual(Buffer.from(''));
         expect(await join(Encoder.decode('=0A',  'quoted-printable'))).toStrictEqual(Buffer.from('\n'));
         expect(await join(Encoder.decode('=0D',  'quoted-printable'))).toStrictEqual(Buffer.from('\r'));

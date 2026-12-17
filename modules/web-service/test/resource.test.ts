@@ -1,3 +1,5 @@
+import { expect } from '@std/expect';
+import { describe, it } from 'node:test';
 import { Record } from '@divine/commons';
 import { WebArguments, WebError, WebResponse, WebStatus } from '../src';
 import { fakedReq } from './test-utils';
@@ -26,7 +28,6 @@ describe('the WebArguments class', () => {
     const body = args.body();
 
     it('handles boolean arguments', async () => {
-        expect.assertions(18);
         await body;
 
         expect(() => args.boolean('$urlparam')).toThrow(WebError);
@@ -50,7 +51,6 @@ describe('the WebArguments class', () => {
     });
 
     it('handles date arguments', async () => {
-        expect.assertions(16);
         await body;
 
         expect(() => args.date('$urlparam')).toThrow(WebError);
@@ -72,7 +72,6 @@ describe('the WebArguments class', () => {
     });
 
     it('handles number arguments', async () => {
-        expect.assertions(14);
         await body;
 
         expect(() => args.number('$urlparam')).toThrow(WebError);
@@ -92,7 +91,6 @@ describe('the WebArguments class', () => {
     });
 
     it('handles integer arguments', async () => {
-        expect.assertions(14);
         await body;
 
         expect(() => args.integer('$urlparam')).toThrow(WebError);
@@ -112,7 +110,6 @@ describe('the WebArguments class', () => {
     });
 
     it('handles string arguments', async () => {
-        expect.assertions(14);
         await body;
 
         expect(args.string('$urlparam')).toBe('url');
@@ -132,7 +129,6 @@ describe('the WebArguments class', () => {
     });
 
     it('handles object arguments', async () => {
-        expect.assertions(15);
         await body;
 
         expect(() => args.object('$urlparam')).toThrow(WebError);
@@ -153,8 +149,6 @@ describe('the WebArguments class', () => {
     });
 
     it('detects if values are passed or not', async () => {
-        expect.assertions(5);
-
         const args = new WebArguments({}, fakedReq('GET', '/', {
             'content-type': 'application/json'
         }, Buffer.from(JSON.stringify({ null: null }))));
@@ -168,7 +162,6 @@ describe('the WebArguments class', () => {
     });
 
     it('handles missing values', async () => {
-        expect.assertions(25);
         await body;
 
         expect(() => args.boolean('?missing')).toThrow(`Query parameter 'missing' is missing.`);
@@ -209,8 +202,6 @@ describe('the WebArguments class', () => {
 
 describe('the WebResponse class', () => {
     it('can be serialized', async () => {
-        expect.assertions(2);
-
         const req = fakedReq('GET', '/');
         const res = new WebResponse(WebStatus.OK, 'Hello, world!');
 

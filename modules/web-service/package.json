@@ -15,13 +15,6 @@
     "build/package*",
     "src"
   ],
-  "jest": {
-    "testEnvironment": "node",
-    "testMatch": [
-      "<rootDir>/build/test/**/*.test.js"
-    ],
-    "collectCoverage": true
-  },
   "dependencies": {
     "@divine/commons": "workspace:^",
     "tslib": "catalog:",
@@ -34,11 +27,12 @@
   },
   "devDependencies": {
     "@divine/headers": "workspace:^",
+    "@divine/synchronization": "catalog:",
     "@divine/uri": "workspace:^",
     "@types/node": "catalog:",
     "@types/ua-parser-js": "~0.7.39"
   },
   "engines": {
-    "node": ">= 22"
+    "node": ">= 22.12"
   }
 }
