@@ -1,7 +1,10 @@
 /// <reference lib="dom" /> Required for fetch
+import { Fiber, FiberLocal } from '@divine/synchronization';
 import { expect } from '@std/expect';
+import { ServerResponse } from 'http';
+import { Http2ServerResponse } from 'http2';
 import { describe, it } from 'node:test';
-import { WebArguments, WebResource, WebServer, WebService } from '../src';
+import { WebArguments, WebRequest, WebResource, WebServer, WebService } from '../src';
 
 describe('The WebServer', () => {
     it('should keep track of initial and default services', () => {
@@ -46,6 +49,43 @@ describe('The WebServer', () => {
 
             expect(await (await fetch('http://localhost:7357/hello')).text()).toBe('Hello, World!');
             expect(await (await fetch('http://localhost:7357/hello?who=there')).text()).toBe('Hello, there!');
+        } finally {
+            await srv.stop();
+        }
+    });
+
+    it('allows subclasses to wrap request handling in a Fiber via handleRequest', async () => {
+        const currentRequest = new FiberLocal<WebRequest | undefined>(() => undefined, 'WebRequest', true);
+
+        class FiberWebService extends WebService<null> {
+            protected override async handleRequest(webreq: WebRequest, res: ServerResponse | Http2ServerResponse): Promise<void> {
+                await new Fiber(async () => {
+                    currentRequest.set(webreq);
+                    await super.handleRequest(webreq, res);
+                }, { name: webreq.id, signal: webreq.signal }).start();
+            }
+        }
+
+        const srv = new WebServer('localhost', 7358, new FiberWebService(null, {
+            console: {},
+        }).addResource(class implements WebResource {
+            static path = /whoami/;
+
+            async GET() {
+                const req = currentRequest.tryGet();
+                return `${Fiber.current?.name}:${req?.id}`;
+            }
+        }));
+
+        try {
+            await srv.start();
+
+            const res  = await fetch('http://localhost:7358/whoami');
+            const body = await res.text();
+            const [fiberName, reqId] = body.split(':');
+
+            expect(fiberName).toBeTruthy();
+            expect(fiberName).toBe(reqId);
         } finally {
             await srv.stop();
         }

@@ -211,8 +211,8 @@ settings:
 catalogs:
   default:
     '@divine/synchronization':
-      specifier: ^2.0.0-beta.1
-      version: 2.0.0-beta.1
+      specifier: ^2.0.0-beta.2
+      version: 2.0.0-beta.2
     '@types/node':
       specifier: ^22.20.5
       version: 22.20.5
@@ -262,7 +262,7 @@ importers:
     dependencies:
       '@divine/synchronization':
         specifier: 'catalog:'
-        version: 2.0.0-beta.1
+        version: 2.0.0-beta.2
       tslib:
         specifier: 'catalog:'
         version: 2.9.1
@@ -288,7 +288,7 @@ importers:
         version: link:../commons
       '@divine/synchronization':
         specifier: 'catalog:'
-        version: 2.0.0-beta.1
+        version: 2.0.0-beta.2
       '@indutny/dicer':
         specifier: ~0.3.2
         version: 0.3.2
@@ -514,7 +514,7 @@ importers:
         version: link:../headers
       '@divine/synchronization':
         specifier: 'catalog:'
-        version: 2.0.0-beta.1
+        version: 2.0.0-beta.2
       '@divine/uri':
         specifier: workspace:^
         version: link:../uri
@@ -1698,8 +1698,8 @@ packages:
     resolution: {integrity: sha512-dBVuXR082gk3jsFp7Rd/JI4kytwGHecnCoTtXFb7DB6CNHp4rg5k1bhg0nWdLGLnOV71lmDzGQaLMy8iPLY0pw==}
     engines: {node: '>=10.0.0'}
 
-  '@divine/synchronization@2.0.0-beta.1':
-    resolution: {integrity: sha512-HoY8ikW6V3LTvlnZIpZpuig2fj2nhHEG5G+P1fBISJFFkYludUTlmHLE20dUybBfT9rbDvEna5uSIMIgc/rNsA==}
+  '@divine/synchronization@2.0.0-beta.2':
+    resolution: {integrity: sha512-SybjmKhfgWqNVHbFF/keeHGg3NV2f4lYiG9mbeLWTt+FZfOfLZcpMZ0y7jG3udnUJ31RlFwLHO6w9kEKedFECw==}
     engines: {node: '>=14'}
 
   '@docsearch/core@4.6.2':
@@ -9129,7 +9129,7 @@ snapshots:
 
   '@discoveryjs/json-ext@0.5.7': {}
 
-  '@divine/synchronization@2.0.0-beta.1':
+  '@divine/synchronization@2.0.0-beta.2':
     dependencies:
       denque: 2.1.0
       tslib: 2.9.1

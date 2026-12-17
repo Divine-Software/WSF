@@ -420,59 +420,65 @@ export class WebService<Context> {
     requestEventHandler(): (req: IncomingMessage | Http2ServerRequest, res: ServerResponse | Http2ServerResponse) => Promise<void> {
         return async (req: IncomingMessage | Http2ServerRequest, res: ServerResponse | Http2ServerResponse) => {
             try {
-                const webreq = new WebRequest(this as WebService<unknown>, req);
-                webreq.log.info?.(`Begin ${webreq} from ${webreq.remoteUserAgent}`);
-
-                const webres = await this.dispatchRequest(webreq);
-
-                try {
-                    if (webres.timestamp - webreq.timestamp > this.webServiceConfig.slowRequestThreshold) {
-                        webreq.log.warn?.(`Slow: ${webreq} from ${webreq.remoteUserAgent} <${webres.timestamp - webreq.timestamp} ms>`);
-                    }
-
-                    const { status, headers, body } = await webres.serialize(webreq);
-
-                    if ('stream' in res) { // HTTP/2
-                        for (const forbidden of [ "connection", "keep-alive", "proxy-connection", "transfer-encoding",  "upgrade" ]) {
-                            delete headers[forbidden as keyof WebResponseHeaders];
-                        }
-                    }
-
-                    (res as ServerResponse).writeHead(status, headers as OutgoingHttpHeaders);
-
-                    if (isReadableStream(body)) {
-                        (res as ServerResponse).flushHeaders?.();
-                        webreq.log.info?.(`Send ${webres} to ${webreq.remoteUserAgent} <${webres.timestamp - webreq.timestamp} ms>`);
-                    }
-
-                    await new Promise<void>((resolve, reject) => {
-                        if (body instanceof Buffer) {
-                            (res as ServerResponse).write(body, (err) => err ? reject(err) : resolve());
-                        }
-                        else if (body) {
-                            pipeline(body, res, (err) => err ? reject(err) : resolve());
-                        }
-                        else {
-                            resolve();
-                        }
-                    });
-
-                    webreq.log.info?.(`Sent ${webres} to ${webreq.remoteUserAgent} <${webres.timestamp - webreq.timestamp}+${Date.now() - webres.timestamp} ms>`);
-                }
-                catch (err) {
-                    webreq.log.warn?.(`${webres} could not be sent to ${webreq.remoteUserAgent}: ${err}`);
-                }
-                finally {
-                    await webres.close();
-                }
-            }
-            catch (err) {
+                await this.handleRequest(new WebRequest(this as WebService<unknown>, req), res);
+            } catch (err) {
                 this.webServiceConfig.console.error?.(`Unexpected error in requestEventHandler`, err);
-            }
-            finally {
+            } finally {
                 res.end();
             }
         };
+    }
+
+    /**
+     * Handles a single parsed {@link WebRequest} and writes the resulting {@link WebResponse} to `res`.
+     *
+     * Subclasses may override this method to wrap the full request lifecycle (including streaming responses and
+     * finalizers) in a custom execution context such as a `Fiber`.
+     *
+     * @param webreq The incoming request.
+     * @param res    The Node.js HTTP/1 or HTTP/2 response stream.
+     */
+    protected async handleRequest(webreq: WebRequest, res: ServerResponse | Http2ServerResponse): Promise<void> {
+        webreq.log.info?.(`Begin ${webreq} from ${webreq.remoteUserAgent}`);
+
+        const webres = await this.dispatchRequest(webreq);
+
+        try {
+            if (webres.timestamp - webreq.timestamp > this.webServiceConfig.slowRequestThreshold) {
+                webreq.log.warn?.(`Slow: ${webreq} from ${webreq.remoteUserAgent} <${webres.timestamp - webreq.timestamp} ms>`);
+            }
+
+            const { status, headers, body } = await webres.serialize(webreq);
+
+            if ('stream' in res) { // HTTP/2
+                for (const forbidden of [ "connection", "keep-alive", "proxy-connection", "transfer-encoding",  "upgrade" ]) {
+                    delete headers[forbidden as keyof WebResponseHeaders];
+                }
+            }
+
+            (res as ServerResponse).writeHead(status, headers as OutgoingHttpHeaders);
+
+            if (isReadableStream(body)) {
+                (res as ServerResponse).flushHeaders?.();
+                webreq.log.info?.(`Send ${webres} to ${webreq.remoteUserAgent} <${webres.timestamp - webreq.timestamp} ms>`);
+            }
+
+            await new Promise<void>((resolve, reject) => {
+                if (body instanceof Buffer) {
+                    (res as ServerResponse).write(body, (err) => err ? reject(err) : resolve());
+                } else if (body) {
+                    pipeline(body, res, (err) => err ? reject(err) : resolve());
+                } else {
+                    resolve();
+                }
+            });
+
+            webreq.log.info?.(`Sent ${webres} to ${webreq.remoteUserAgent} <${webres.timestamp - webreq.timestamp}+${Date.now() - webres.timestamp} ms>`);
+        } catch (err) {
+            webreq.log.warn?.(`${webres} could not be sent to ${webreq.remoteUserAgent}: ${err}`);
+        } finally {
+            await webres.close();
+        }
     }
 
     /**
