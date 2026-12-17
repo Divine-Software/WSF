@@ -1,5 +1,11 @@
 # @divine/uri-sqlite-protocol
 
+## 2.0.0-v2.7
+
+### Patch Changes
+
+- 41c8ba0: Export toPrimaryStatus.
+
 ## 2.0.0-v2.6
 
 ### Major Changes
