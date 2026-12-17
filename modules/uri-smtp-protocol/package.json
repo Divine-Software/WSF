@@ -34,7 +34,7 @@
     "@divine/uri": "workspace:^",
     "@types/node": "catalog:",
     "esbuild-wasm": "^0.28.2",
-    "nodemailer": "^10.3.1"
+    "nodemailer": "^10.6.6"
   },
   "engines": {
     "node": ">= 22.12"

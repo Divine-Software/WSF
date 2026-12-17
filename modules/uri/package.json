@@ -26,17 +26,17 @@
     "@divine/commons": "workspace:^",
     "@divine/synchronization": "catalog:",
     "@indutny/dicer": "~0.3.2",
-    "iconv-lite": "~0.7.2",
+    "iconv-lite": "~0.7.3",
     "mime-types": "^3.0.2",
-    "papaparse": "^5.5.3",
-    "smol-toml": "^1.6.1",
+    "papaparse": "^5.7.1",
+    "smol-toml": "^1.9.1",
     "tslib": "catalog:",
     "xdg-portable": "^10.6.0",
-    "yaml": "^2.8.3"
+    "yaml": "^2.9.1"
   },
   "peerDependencies": {
     "@divine/headers": "workspace:^2.1.0-v2.0",
-    "chokidar": "^4.0.3"
+    "chokidar": "^4.0.3 || ^5.0.0 || ^6.0.0"
   },
   "peerDependenciesMeta": {
     "chokidar": {
@@ -48,9 +48,9 @@
     "@types/mime-types": "^3.0.1",
     "@types/node": "catalog:",
     "@types/papaparse": "^5.5.2",
-    "chokidar": "^5.0.0",
-    "peggy": "^5.1.0",
-    "ts-pegjs": "^4.2.1"
+    "chokidar": "^6.0.1",
+    "peggy": "^5.1.1",
+    "ts-pegjs": "^4.2.4"
   },
   "engines": {
     "node": ">= 22.12"

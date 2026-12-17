@@ -23,8 +23,8 @@
     "src"
   ],
   "dependencies": {
-    "@xmldom/xmldom": "~0.9.10",
-    "parse5": "^7.3.0",
+    "@xmldom/xmldom": "~0.9.12",
+    "parse5": "^8.1.1",
     "tslib": "catalog:"
   },
   "devDependencies": {

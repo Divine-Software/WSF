@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "@divine/commons": "workspace:^",
-    "tedious": "^19.2.1",
+    "tedious": "^20.4.4",
     "tslib": "catalog:"
   },
   "devDependencies": {

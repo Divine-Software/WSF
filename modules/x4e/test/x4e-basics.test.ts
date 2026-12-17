@@ -1,6 +1,6 @@
 import { expect } from '@std/expect';
 import { describe, it } from 'node:test';
-import { html, NS_XHTML, xhtml, XML, xml, XMLList } from '../src/index.ts';
+import { html, NS_XHTML, parseHTMLFragmentFromString, parseHTMLFromString, serializeHTMLToString, xhtml, XML, xml, XMLList } from '../src/index.ts';
 
 describe('x4e', () => {
     it('can create objects', () => {
@@ -54,5 +54,13 @@ describe('x4e', () => {
         expect(xmlnsDoc.$isEqual(htmlDoc)).toBe(true);
         expect(xhtmlDoc.$isEqual(htmlDoc)).toBe(true);
         expect(htmlDoc.$isEqual(htmlDoc)).toBe(true);
+    });
+
+    it('can parse and serialize HTML', () => {
+        const doc  = parseHTMLFromString('<html><body><p class="hi">Hello &amp; world</p></body></html>');
+        const frag = parseHTMLFragmentFromString('<span>ok</span>');
+
+        expect(serializeHTMLToString(doc)).toBe('<html><head></head><body><p class="hi">Hello &amp; world</p></body></html>');
+        expect(serializeHTMLToString(frag)).toBe('<span>ok</span>');
     });
 });

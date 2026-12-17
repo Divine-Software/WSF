@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "@divine/commons": "workspace:^",
-    "mysql2": "^3.22.2",
+    "mysql2": "^3.26.6",
     "tslib": "catalog:"
   },
   "devDependencies": {

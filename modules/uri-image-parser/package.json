@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "@divine/commons": "workspace:^",
-    "canvas": "^3.2.3",
+    "canvas": "^3.2.5",
     "tslib": "catalog:"
   },
   "devDependencies": {

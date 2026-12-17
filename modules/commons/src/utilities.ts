@@ -77,7 +77,7 @@ export function recordify<T>(value: T): T {
     if (typeof value === 'object' && value !== null) {
         if (Array.isArray(value)) {
             value.forEach((v, i, a) => a[i] = recordify(v));
-        } else if (Object.getPrototypeOf(value) === Object.prototype) {
+        } else if (isOneOf(Object.getPrototypeOf(value), [null, Object.prototype])) {
             Object.entries(value).forEach(([k, v]) => value[k as keyof T] = recordify(v));
             Object.defineProperties(Object.setPrototypeOf(value, null), recordDescriptors);
         }

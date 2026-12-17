@@ -60,9 +60,5 @@ describeCommonDBTest({
     name: 'MariaDB',
     uri:  new URI(`mariadb://root@localhost:${0xdb02}/_divine_uri_test_`),
     ...common,
-    enableDT: {
-        ...common.enableDT,
-        json: false,
-    },
     returning: true,
 });

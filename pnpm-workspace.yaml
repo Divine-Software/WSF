@@ -15,14 +15,14 @@ packages:
   - test_modules/uri-db-tests
   - website
 allowBuilds:
-  '@swc/core@1.15.30': true
-  canvas@2.11.2 || 3.2.3: true
+  '@swc/core@1.16.30': true
+  canvas@3.2.5: true
   core-js: false
-  java@0.18.0: true
+  java@0.19.0: true
 blockExoticSubdeps: true
 catalog:
   '@divine/synchronization': ^2.0.0-beta.2
-  '@types/node': ^22.20.5
+  '@types/node': ^22.20.8
   'tslib': ^2.9.1
   "typescript": ~6.0.3
 minimumReleaseAge: 10080
