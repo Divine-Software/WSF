@@ -2,7 +2,7 @@ import { DatabaseURI, DBDriver, DBParams, DBParamsSelector, URI } from '@divine/
 import { AggregateOptions, DatabaseSyncOptions, FunctionOptions, SQLInputValue, SQLOutputValue } from 'node:sqlite';
 import { SQLiteConnectionPool } from './sqlite-impl.ts';
 
-export { SQLiteStatus } from './sqlite-errors.ts';
+export { SQLiteStatus, toPrimaryStatus } from './sqlite-errors.ts';
 
 type NodeSQLiteConnectOptions = Omit<DatabaseSyncOptions,
     | 'allowBareNamedParameters'
