@@ -1,6 +1,6 @@
 import { DatabaseSync, type StatementColumnMetadata, type SQLInputValue } from 'node:sqlite';
 import { parentPort } from 'worker_threads';
-import type { SQLiteConnectOptions } from './sqlite-protocol';
+import type { SQLiteConnectOptions } from './sqlite-protocol.ts';
 
 export interface ErrorResult {
     type:    'error';

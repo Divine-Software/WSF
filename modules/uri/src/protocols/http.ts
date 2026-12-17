@@ -6,12 +6,12 @@ import path from 'path';
 import { Readable } from 'stream';
 import { SecureContextOptions } from 'tls';
 import { URL } from 'url';
-import pkg from '../../package.json';
-import { Encoder } from '../encoders';
-import { Parser } from '../parsers';
-import { URIParams } from '../selectors';
-import { DirectoryEntry, IOError, ParamsSelector, URI } from '../uri';
-import { HEADERS, Metadata, STATUS, STATUS_TEXT, StringParams, wrap, Wrap } from '../uri-types';
+import pkg from '../../package.json' with { type: 'json' };
+import { Encoder } from '../encoders.ts';
+import { Parser } from '../parsers.ts';
+import { URIParams } from '../selectors.ts';
+import { DirectoryEntry, IOError, ParamsSelector, URI } from '../uri.ts';
+import { HEADERS, Metadata, STATUS, STATUS_TEXT, StringParams, wrap, Wrap } from '../uri-types.ts';
 
 /** HTTP configuration parameters. */
 export interface HTTPParams extends URIParams {

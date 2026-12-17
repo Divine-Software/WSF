@@ -1,5 +1,6 @@
 /.vscode
 /modules/*/build
+/test_modules/*/build
 /tmp*
 coverage
 node_modules

@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 
-import { WebError, WebStatus } from './error';
-import { WebArguments, WebFilterBase, WebResource } from './resource';
-import { WebResponse, WebResponseHeaders, WebResponses } from './response';
+import { WebError, WebStatus } from './error.ts';
+import { WebArguments, WebFilterBase, WebResource } from './resource.ts';
+import { WebResponse, WebResponseHeaders, WebResponses } from './response.ts';
 
 /** Structural handle interface matching `RateLimiter.limit()` from `@divine/synchronization`. */
 export interface RateLimitHandle {

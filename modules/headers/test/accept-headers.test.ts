@@ -1,6 +1,6 @@
 import { expect } from '@std/expect';
 import { describe, it } from 'node:test';
-import { Accept, AcceptCharset, AcceptEncoding, AcceptLanguage } from '../src';
+import { Accept, AcceptCharset, AcceptEncoding, AcceptLanguage } from '../src/index.ts';
 
 for (const HeaderClass of [Accept, AcceptCharset, AcceptEncoding, AcceptLanguage]) {
     describe(`the ${HeaderClass.name} class`, () => {

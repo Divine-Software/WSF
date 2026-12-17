@@ -1,7 +1,7 @@
 import { q, URI } from '@divine/uri';
-import { describeCommonDBTest } from '@divine/uri/build/test/protocols/common-database-tests';
-import '../src';
-import { SQLiteParamsSelector } from '../src';
+import { describeCommonDBTest } from '@divine/uri-db-tests';
+import '../src/index.ts';
+import { SQLiteParamsSelector } from '../src/index.ts';
 
 describeCommonDBTest({
     name: 'SQLite',

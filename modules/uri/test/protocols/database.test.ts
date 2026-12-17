@@ -1,6 +1,6 @@
 import { expect } from '@std/expect';
 import { describe, it } from 'node:test';
-import { q } from '../../src';
+import { q } from '../../src/index.ts';
 
 describe('query', () => {
     const withValues = (value: unknown) => {

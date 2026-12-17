@@ -4,13 +4,13 @@ import { AuthSchemeError, BasicTypes, Encoder, Finalizable, Parser, StringParams
 import { IncomingMessage, OutgoingHttpHeaders, ServerResponse } from 'http';
 import { Http2ServerRequest, Http2ServerResponse } from 'http2';
 import { pipeline } from 'stream';
-import { WebError, WebStatus } from './error';
-import { EventStreamResponse } from './helpers';
-import { WebRequest } from './request';
-import { WebArguments, WebErrorHandler, WebFilterCtor, WebResource, WebResourceCtor } from './resource';
-import { WebResponse, WebResponseHeaders, WebResponses } from './response';
-import { RPC_DEFAULT_KEEPALIVE } from './rpc';
-import { WebServer } from './server';
+import { WebError, WebStatus } from './error.ts';
+import { EventStreamResponse } from './helpers.ts';
+import { WebRequest } from './request.ts';
+import { WebArguments, WebErrorHandler, WebFilterCtor, WebResource, WebResourceCtor } from './resource.ts';
+import { WebResponse, WebResponseHeaders, WebResponses } from './response.ts';
+import { RPC_DEFAULT_KEEPALIVE } from './rpc.ts';
+import { WebServer } from './server.ts';
 
 export interface PayloadEncoder {
     /**

@@ -4,7 +4,7 @@ import { expect } from '@std/expect';
 import { ServerResponse } from 'http';
 import { Http2ServerResponse } from 'http2';
 import { describe, it } from 'node:test';
-import { WebArguments, WebRequest, WebResource, WebServer, WebService } from '../src';
+import { WebArguments, WebRequest, WebResource, WebServer, WebService } from '../src/index.ts';
 
 describe('The WebServer', () => {
     it('should keep track of initial and default services', () => {

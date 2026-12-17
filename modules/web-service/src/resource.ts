@@ -2,10 +2,10 @@ import { Record, toStringOrUndefined } from '@divine/commons';
 import { ContentType } from '@divine/headers';
 import { StringParams } from '@divine/uri';
 import { strict as assert } from 'assert';
-import { WebError, WebStatus } from './error';
-import { WebRequest } from './request';
-import { WebResponse, WebResponses } from './response';
-import { WebServiceConfig } from './service';
+import { WebError, WebStatus } from './error.ts';
+import { WebRequest } from './request.ts';
+import { WebResponse, WebResponses } from './response.ts';
+import { WebServiceConfig } from './service.ts';
 
 /**
  * A custom error handler.

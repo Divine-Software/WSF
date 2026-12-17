@@ -2,7 +2,7 @@
 
 import { EventEmitter } from 'events';
 import { pipeline, Readable } from 'stream';
-import { toAsyncIterable } from './async-iterable';
+import { toAsyncIterable } from './async-iterable.ts';
 
 export function isReadableStream(obj: any): obj is NodeJS.ReadableStream & AsyncIterable<Buffer | string>;
 export function isReadableStream(obj: NodeJS.ReadableStream): boolean {

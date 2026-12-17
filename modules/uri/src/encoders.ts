@@ -1,7 +1,7 @@
 import { isAsyncIterable, toAsyncIterable, toReadableStream } from '@divine/commons';
 import { Readable, Transform } from 'stream';
 import { createBrotliCompress, createBrotliDecompress, createDeflate, createGunzip, createGzip, createInflate } from 'zlib';
-import { IOError } from './uri';
+import { IOError } from './uri.ts';
 
 /** An IOError subclass thrown by the {@link Encoder} class. */
 export class EncoderError<D extends object = object> extends IOError<D> {

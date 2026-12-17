@@ -1,8 +1,8 @@
 import { DatabaseURI, DBDriver, DBParams, DBParamsSelector, URI } from '@divine/uri';
 import { ClientConfig } from 'pg';
-import { PGConnectionPool } from './postgres-impl';
+import { PGConnectionPool } from './postgres-impl.ts';
 
-export { PostgresSQLState } from './postgres-errors';
+export { PostgresSQLState } from './postgres-errors.ts';
 
 /** Postgres-specific DBParams. */
 export interface PostgresParams extends DBParams {

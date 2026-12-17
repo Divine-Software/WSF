@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { recordify } from '@divine/commons';
 import { ContentType } from '@divine/headers';
 import { Readable } from 'stream';
-import { Parser } from '../src';
+import { Parser } from '../src/index.ts';
 
 describe('the Parser class', () => {
     const buffer = Buffer.from("Hi there 🫥");

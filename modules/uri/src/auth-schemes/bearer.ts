@@ -1,5 +1,5 @@
 import { AuthenticationInfo, Authorization, ServerAuthorization, WWWAuthenticate } from '@divine/headers';
-import { AuthScheme, AuthSchemeError, AuthSchemeRequest, Credentials } from '../auth-schemes';
+import { AuthScheme, AuthSchemeError, AuthSchemeRequest, Credentials } from '../auth-schemes.ts';
 
 /** A helper implementation of {@link Credentials} for Bearer tokens. */
 export class BearerCredentials implements Credentials {

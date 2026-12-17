@@ -1,8 +1,8 @@
 /* eslint-disable jsdoc/require-jsdoc */
 
 import { Queue } from '@divine/synchronization';
-import { toString } from './strings';
-import { throwError } from './utilities';
+import { toString } from './strings.ts';
+import { throwError } from './utilities.ts';
 
 export interface ExtAsyncIterableIterator<T, TReturn, TNext> extends AsyncIterator<T, TReturn, TNext> {
     [Symbol.asyncIterator](): AsyncIterator<T, TReturn, TNext>;

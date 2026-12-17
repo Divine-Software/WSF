@@ -1,4 +1,4 @@
-export * from './mysql-protocol';
+export * from './mysql-protocol.ts';
 
 // Register protocol
-import './mysql-protocol'
+import './mysql-protocol.ts'

@@ -1,7 +1,7 @@
 import { expect } from '@std/expect';
 import { describe, it } from 'node:test';
 import { URI } from '@divine/uri';
-import '../src/smtp-protocol';
+import '../src/smtp-protocol.ts';
 
 describe('SMTP transfer encodings', () => {
     for (const encoding of ['8BIT', 'binary']) {

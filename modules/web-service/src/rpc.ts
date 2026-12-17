@@ -1,7 +1,7 @@
 import { escapeRegExp, isAsyncIterable } from '@divine/commons';
-import { EventStreamResponse } from './helpers';
-import { WebArguments, WebResourceCtor } from './resource';
-import { type WebServiceConfig } from './service';
+import { EventStreamResponse } from './helpers.ts';
+import { WebArguments, WebResourceCtor } from './resource.ts';
+import { type WebServiceConfig } from './service.ts';
 
 type RPCParamsType = object;
 type RPCResultType = object | AsyncIterable<object>;

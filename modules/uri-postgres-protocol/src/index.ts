@@ -1,4 +1,4 @@
-export * from './postgres-protocol';
+export * from './postgres-protocol.ts';
 
 // Register protocol
-import './postgres-protocol'
+import './postgres-protocol.ts'

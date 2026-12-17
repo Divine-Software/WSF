@@ -2,8 +2,8 @@ import { isAsyncIterable, isHTML, isJSON, isReadableStream, isXML, toAsyncIterab
 import { ContentType } from '@divine/headers';
 import iconv from 'iconv-lite';
 import { Readable } from 'stream';
-import { IOError, URI, } from './uri';
-import { Finalizable, unwrap, wrap, Wrap } from './uri-types';
+import { IOError, URI, } from './uri.ts';
+import { Finalizable, unwrap, wrap, Wrap } from './uri-types.ts';
 
 /** An IOError subclass thrown by the {@link Parser} class. */
 export class ParserError<D extends object = object> extends IOError<D> {

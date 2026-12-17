@@ -1,11 +1,13 @@
 /* eslint-disable jsdoc/require-jsdoc */
 
-import { expect } from '@std/expect';
-import { after, before, describe, it } from 'node:test';
-import { createHash } from 'crypto';
-import { DatabaseURI, DBError, DBParamsSelector, DBQuery, dbRef, FIELDS, q, UNWRAP, unwrap, URI, wrap } from '../../src';
-import { DBDataTable, DT_METADATA, DTError, DTRecordMetadata, DTTableMetadata, noAuth, Precondition } from '../../src/datatable';
 import { Record, recordify } from '@divine/commons';
+import {
+    DatabaseURI, DBDataTable, DBError, DBParamsSelector, DBQuery, dbRef, DT_METADATA, DTError,
+    DTRecordMetadata, DTTableMetadata, FIELDS, noAuth, Precondition, q, UNWRAP, unwrap, URI, wrap,
+} from '@divine/uri';
+import { expect } from '@std/expect';
+import { createHash } from 'crypto';
+import { after, before, describe, it } from 'node:test';
 
 export interface CommonDBTestParams {
     name:        string;

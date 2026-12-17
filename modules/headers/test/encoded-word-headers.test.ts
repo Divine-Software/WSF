@@ -1,6 +1,6 @@
 import { expect } from '@std/expect';
 import { describe, it } from 'node:test';
-import { AddressHeader, EncodedWordHeader, Keywords, Mailbox } from '../src';
+import { AddressHeader, EncodedWordHeader, Keywords, Mailbox } from '../src/index.ts';
 
 describe('the EncodedWordHeader class', () => {
     it('decodes encoded-words', () => {

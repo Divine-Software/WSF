@@ -1,7 +1,7 @@
 import { expect } from '@std/expect';
 import { describe, it } from 'node:test';
 import { ContentType } from '@divine/headers';
-import { URI } from '../../src';
+import { URI } from '../../src/index.ts';
 import { Record } from '@divine/commons';
 
 describe('data URIs', () => {

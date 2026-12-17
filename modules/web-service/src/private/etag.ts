@@ -3,10 +3,10 @@
 
 import { isOneOf } from '@divine/commons';
 import { Precondition } from '@divine/uri';
-import { IncomingHttpHeaders } from 'http';
-import { WebResponseHeaders } from '../response';
 import { createHash } from 'crypto';
-import { version } from '../../package.json';
+import { IncomingHttpHeaders } from 'http';
+import pkg from '../../package.json' with { type: 'json' };
+import { WebResponseHeaders } from '../response.ts';
 
 export function concatHeader(listHeader: string | string[] | undefined, ...items: string[]): string[] {
     const set = new Set(typeof listHeader === 'string' ? listHeader.split(/\s*,\s*/) : listHeader ?? []);
@@ -20,7 +20,7 @@ export function concatHeader(listHeader: string | string[] | undefined, ...items
 
 export function updateETag(etag: string, headers: WebResponseHeaders): string {
     const headersHash = createHash('sha256').update(
-        version + Object.entries(headers)
+        pkg.version + Object.entries(headers)
             .filter(([key]) => headerAffectsETag(key))
             .map(([key, value]) => `${key}:${value}`)
             .sort()

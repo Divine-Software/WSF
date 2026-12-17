@@ -1,7 +1,7 @@
 import { expect } from '@std/expect';
 import { describe, it } from 'node:test';
 import { toAsyncIterable } from '@divine/commons';
-import { ImageParser } from '../src';
+import { ImageParser } from '../src/index.ts';
 import { Canvas } from 'canvas';
 import { ParserError } from '@divine/uri';
 

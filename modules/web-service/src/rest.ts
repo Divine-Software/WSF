@@ -1,8 +1,8 @@
 import { DataTable, type DataTableBase, DT_METADATA, DTAuthOperation, type DTAuthorizer, DTError, DTFilter, DTKey, DTMetadata, opAuth, Precondition, SafeURIString, unwrap, Wrap } from '@divine/uri';
-import { WebError, WebStatus } from './error';
-import { type WebArguments, WebResource, WebResourceBase } from './resource';
-import { WebResponse } from './response';
-import { WebService } from './service';
+import { WebError, WebStatus } from './error.ts';
+import { type WebArguments, WebResource, WebResourceBase } from './resource.ts';
+import { WebResponse } from './response.ts';
+import { WebService } from './service.ts';
 
 const LIST_METHOD_MAP = {
     'list':    'GET',

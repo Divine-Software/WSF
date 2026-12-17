@@ -1,6 +1,6 @@
 import { expect } from '@std/expect';
 import { describe, it } from 'node:test';
-import { ContentDisposition } from '../src';
+import { ContentDisposition } from '../src/index.ts';
 
 describe('the ContentHeader class', () => {
     it('decodes RFC 2231 parameters with TextDecoder', () => {

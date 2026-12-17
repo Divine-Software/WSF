@@ -1,6 +1,6 @@
 import { recordify } from '@divine/commons';
-import { Parser, StringParser } from '../parsers';
-import { BasicTypes } from '../uri-types';
+import { Parser, StringParser } from '../parsers.ts';
+import { BasicTypes } from '../uri-types.ts';
 
 /**
  * Utility function to parse JSON with standard WSF behavior.

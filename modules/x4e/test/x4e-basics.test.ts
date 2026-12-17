@@ -1,6 +1,6 @@
 import { expect } from '@std/expect';
 import { describe, it } from 'node:test';
-import { html, NS_XHTML, xhtml, XML, xml, XMLList } from '../src';
+import { html, NS_XHTML, xhtml, XML, xml, XMLList } from '../src/index.ts';
 
 describe('x4e', () => {
     it('can create objects', () => {

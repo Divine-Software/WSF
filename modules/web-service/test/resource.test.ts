@@ -1,8 +1,8 @@
 import { expect } from '@std/expect';
 import { describe, it } from 'node:test';
 import { Record } from '@divine/commons';
-import { WebArguments, WebError, WebResponse, WebStatus } from '../src';
-import { fakedReq } from './test-utils';
+import { WebArguments, WebError, WebResponse, WebStatus } from '../src/index.ts';
+import { fakedReq } from './test-utils.ts';
 
 const toml = `
 number  = 1.0

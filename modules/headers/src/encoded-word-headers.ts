@@ -1,4 +1,4 @@
-import { decodeCharset, Record } from './private';
+import { decodeCharset, Record } from './private.ts';
 
 const encodedWord = /=\?([^?\s*]+)(?:\*[^?\s]*)?\?([BbQq])\?([^?\s]*)\?=/;
 const encodedWords = new RegExp(`(${encodedWord.source})(?:[ \\t\\r\\n]+${encodedWord.source})*`, 'g');

@@ -1,8 +1,8 @@
 /* eslint-disable jsdoc/require-jsdoc */
 
 import { Element, Node } from '@xmldom/xmldom';
-import type { XML, XMLList } from '../x4e-types';
-import { escapeXML, isAttribute, isComment, isElement, isEqualNode, isProcessingInstruction, isText, NodeListOf, parseXMLFromString } from '../xml-utils';
+import type { XML, XMLList } from '../x4e-types.ts';
+import { escapeXML, isAttribute, isComment, isElement, isEqualNode, isProcessingInstruction, isText, NodeListOf, parseXMLFromString } from '../xml-utils.ts';
 
 export const Call            = Symbol('Call');
 export const Get             = Symbol('Get');

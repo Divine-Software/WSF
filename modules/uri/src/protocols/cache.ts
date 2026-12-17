@@ -2,13 +2,13 @@ import { ContentType } from '@divine/headers';
 import { randomBytes } from 'crypto';
 import { promises as fs } from 'fs';
 import { resolve } from 'path';
-import xdg from 'xdg-portable';
-import pkg from '../../package.json';
-import { DirectoryEntry, URI } from '../uri';
-import { Metadata, Wrap } from '../uri-types';
-import { FileURI, FileWatchEvent } from './file';
+import xdg, { type XDG } from 'xdg-portable';
+import pkg from '../../package.json' with { type: 'json' };
+import { Metadata, Wrap } from '../uri-types.ts';
+import { DirectoryEntry, URI } from '../uri.ts';
+import { FileURI, FileWatchEvent } from './file.ts';
 
-const cacheDir = resolve(xdg.cache(), pkg.name, 'CacheURI', 'v1');
+const cacheDir = resolve((xdg as unknown as XDG).cache(), pkg.name, 'CacheURI', 'v1');
 const cacheAge = 3600_000 /* 1 hour */;
 
 setTimeout(() => {

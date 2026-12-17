@@ -1,4 +1,4 @@
-import { WebResponse, WebResponseHeaders } from './response';
+import { WebResponse, WebResponseHeaders } from './response.ts';
 
 /**
  * An Error subclass representing an HTTP response.

@@ -1,7 +1,7 @@
 import { AuthenticationInfo, AuthHeader, Authorization, ServerAuthorization, WWWAuthenticate } from '@divine/headers';
 import { URL } from 'url';
-import { IOError } from './uri';
-import { Metadata } from './uri-types';
+import { IOError } from './uri.ts';
+import { Metadata } from './uri-types.ts';
 
 /** The base credentials interface. */
 export interface Credentials {

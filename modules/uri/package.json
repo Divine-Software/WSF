@@ -7,8 +7,15 @@
   "homepage": "https://divine-software.github.io/WSF/",
   "repository": "https://github.com/Divine-Software/WSF.git",
   "bugs": "https://github.com/Divine-Software/WSF/issues",
+  "type": "module",
   "main": "build/src/index.js",
   "types": "build/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./build/src/index.d.ts",
+      "default": "./build/src/index.js"
+    }
+  },
   "files": [
     "CHANGELOG.md",
     "build/src",

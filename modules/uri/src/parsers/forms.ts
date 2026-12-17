@@ -5,11 +5,11 @@ import Dicer from '@indutny/dicer';
 import { randomBytes } from 'crypto';
 import { Readable } from 'stream';
 import { URLSearchParams } from 'url';
-import { Encoder } from '../encoders';
-import { Parser, StringParser } from '../parsers';
-import { CacheURI } from '../protocols/cache';
-import { URI } from '../uri';
-import { FIELDS, Finalizable, FINALIZE, StringParams, unwrap, WithFields } from '../uri-types';
+import { Encoder } from '../encoders.ts';
+import { Parser, StringParser } from '../parsers.ts';
+import { CacheURI } from '../protocols/cache.ts';
+import { URI } from '../uri.ts';
+import { FIELDS, Finalizable, FINALIZE, StringParams, unwrap, WithFields } from '../uri-types.ts';
 
 const rfc2047Types     = /^(?:message\/(?:rfc822|partial|external-body|news)|multipart\/(?!form-data$)[^/]+)$/;
 const rfc6532Types     = /^message\/global(?:-headers)?$/;

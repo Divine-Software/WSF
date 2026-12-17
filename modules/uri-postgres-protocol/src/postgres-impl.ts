@@ -3,8 +3,8 @@ import { DatabaseURI, DBColumnInfo, DBDriver, DBError, DBQuery, DBResult, DBTran
 import assert from 'assert';
 import { Client, FieldDef, Query, QueryArrayConfig, types } from 'pg';
 import { URL } from 'url';
-import { PostgresSQLState as SQLState } from './postgres-errors';
-import { PostgresParams } from './postgres-protocol';
+import { PostgresSQLState as SQLState } from './postgres-errors.ts';
+import { PostgresParams } from './postgres-protocol.ts';
 
 const parseBigIntArray = types.getTypeParser(1016 as any);
 const deadlocks = [ SQLState.SERIALIZATION_FAILURE, SQLState.DEADLOCK_DETECTED ] as string[];

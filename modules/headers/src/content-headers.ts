@@ -1,4 +1,4 @@
-import { decodeCharset, Record } from './private';
+import { decodeCharset, Record } from './private.ts';
 
 export interface ContentHeaderParams {
     [name: string]: { name: string, value: string } | undefined;

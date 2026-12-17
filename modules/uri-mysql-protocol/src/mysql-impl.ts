@@ -1,8 +1,8 @@
 import { DatabaseURI, DBDriver, DBError, DBQuery, DBResult, DBTransactionParams, PasswordCredentials, q } from '@divine/uri';
 import assert from 'assert';
 import { Connection, createConnection, FieldPacket, QueryResult } from 'mysql2/promise';
-import { MariaDBStatus as Status } from './mysql-errors';
-import { MySQLParams } from './mysql-protocol';
+import { MariaDBStatus as Status } from './mysql-errors.ts';
+import { MySQLParams } from './mysql-protocol.ts';
 
 const deadlocks = [ Status.ER_LOCK_WAIT_TIMEOUT, Status.ER_LOCK_DEADLOCK ] as string[];
 

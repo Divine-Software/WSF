@@ -6,7 +6,7 @@
 import { expect } from '@std/expect';
 import { describe, it } from 'node:test';
 import { Node } from '@xmldom/xmldom';
-import { jsx4XML, XMLList } from '../src';
+import { jsx4XML, XMLList } from '../src/index.ts';
 
 void jsx4XML;
 

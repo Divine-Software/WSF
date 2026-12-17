@@ -2,8 +2,8 @@
 
 import { Encoder, Parser } from '@divine/uri';
 import { IncomingHttpHeaders, IncomingMessage } from 'http';
-import { WebService, WebServiceConfig } from '../src';
-import { WebRequest } from '../src/request';
+import { WebService, WebServiceConfig } from '../src/index.ts';
+import { WebRequest } from '../src/request.ts';
 
 export function fakedReq(method: string, url: string, headers?: IncomingHttpHeaders, payload?: Buffer) {
     return new WebRequest({

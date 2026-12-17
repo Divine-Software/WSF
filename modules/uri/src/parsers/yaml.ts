@@ -1,7 +1,7 @@
 import { recordify } from '@divine/commons';
 import YAML from 'yaml';
-import { Parser, StringParser } from '../parsers';
-import { BasicTypes, FIELDS, WithFields, wrap, Wrap } from '../uri-types';
+import { Parser, StringParser } from '../parsers.ts';
+import { BasicTypes, FIELDS, WithFields, wrap, Wrap } from '../uri-types.ts';
 
 /**
  * Utility function to parse YAML with standard WSF behavior.

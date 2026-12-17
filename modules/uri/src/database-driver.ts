@@ -2,13 +2,13 @@ import { Record, throwError } from '@divine/commons';
 import { Authorization, WWWAuthenticate } from '@divine/headers';
 import { Condition } from '@divine/synchronization';
 import { AsyncLocalStorage } from 'async_hooks';
-import { PasswordCredentials } from './auth-schemes';
-import { BasicAuthScheme } from './auth-schemes/basic';
-import { parse as parseDBRef } from './private/dbref';
-import { DBParams, DBParamsSelector, DBQuery, DBResult, DBTransactionParams, DatabaseURI, q } from './protocols/database';
-import { getBestSelector } from './selectors';
-import { IOError } from './uri';
-import { Params } from './uri-types';
+import { PasswordCredentials } from './auth-schemes.ts';
+import { BasicAuthScheme } from './auth-schemes/basic.ts';
+import { parse as parseDBRef } from './private/dbref.ts';
+import { DBParams, DBParamsSelector, DBQuery, DBResult, DBTransactionParams, DatabaseURI, q } from './protocols/database.ts';
+import { getBestSelector } from './selectors.ts';
+import { IOError } from './uri.ts';
+import { Params } from './uri-types.ts';
 
 const als = new AsyncLocalStorage<{ ref: number, conn: DBConnection, failed: boolean }>();
 

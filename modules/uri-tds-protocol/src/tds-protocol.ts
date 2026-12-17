@@ -1,8 +1,8 @@
 import { DatabaseURI, DBDriver, DBParams, DBParamsSelector, URI } from '@divine/uri';
 import { ConnectionOptions } from 'tedious';
-import { TDSConnectionPool } from './tds-impl';
+import { TDSConnectionPool } from './tds-impl.ts';
 
-export { SQLServerSQLState } from './tds-errors';
+export { SQLServerSQLState } from './tds-errors.ts';
 
 /** TDS-specific DBParams. */
 export interface TDSParams extends DBParams {

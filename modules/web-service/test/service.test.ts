@@ -3,8 +3,8 @@ import { afterEach, describe, it, mock } from 'node:test';
 import { Parser } from '@divine/uri';
 import { IncomingHttpHeaders } from 'http';
 import { Readable } from 'stream';
-import { WebArguments, WebRequest, WebResponse, WebResponseHeaders, WebService, WebStatus } from '../src';
-import { fakedReq } from './test-utils';
+import { WebArguments, WebRequest, WebResponse, WebResponseHeaders, WebService, WebStatus } from '../src/index.ts';
+import { fakedReq } from './test-utils.ts';
 
 async function dispatchRequest<T>(ws: WebService<T>, request: WebRequest) {
     return (await ws.dispatchRequest(request)).serialize(request);

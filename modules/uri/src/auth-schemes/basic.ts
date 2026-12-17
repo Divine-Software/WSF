@@ -1,6 +1,6 @@
 import { b64Decode, b64Encode } from '@divine/commons';
 import { AuthenticationInfo, Authorization, ServerAuthorization, WWWAuthenticate } from '@divine/headers';
-import { AuthScheme, AuthSchemeError, AuthSchemeRequest, PasswordCredentials } from '../auth-schemes';
+import { AuthScheme, AuthSchemeError, AuthSchemeRequest, PasswordCredentials } from '../auth-schemes.ts';
 
 /** A helper implementation of {@link PasswordCredentials} for 'Basic' HTTP authentication. */
 export class BasicCredentials implements PasswordCredentials {

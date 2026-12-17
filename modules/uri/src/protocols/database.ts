@@ -2,11 +2,11 @@ import { AsyncIteratorAdapter, esxxEncoder, isOneOf, isTemplateStringsLike, mapp
 import { ContentType } from '@divine/headers';
 import { Barrier, Signal } from '@divine/synchronization';
 import { SecureContextOptions } from 'tls';
-import { DBCallback, DBConnection, DBConnectionPool, DBReference } from '../database-driver';
-import { DBSessionSelector, invalidCharacter, isDatabaseTransactionParams, isDBCallback } from '../private/database-utils';
-import { URIParams } from '../selectors';
-import { IOError, ParamsSelector, uri, URI, SafeURIString } from '../uri';
-import { BasicTypes, FIELDS, Metadata, Params, WithFields, Wrap, wrap } from '../uri-types';
+import { DBCallback, DBConnection, DBConnectionPool, DBReference } from '../database-driver.ts';
+import { DBSessionSelector, invalidCharacter, isDatabaseTransactionParams, isDBCallback } from '../private/database-utils.ts';
+import { URIParams } from '../selectors.ts';
+import { IOError, ParamsSelector, uri, URI, SafeURIString } from '../uri.ts';
+import { BasicTypes, FIELDS, Metadata, Params, WithFields, Wrap, wrap } from '../uri-types.ts';
 
 /**
  * Constructs a {@link DBQuery} from a template literal.

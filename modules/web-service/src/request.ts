@@ -8,10 +8,10 @@ import { TLSSocket } from 'tls';
 import { UAParser } from 'ua-parser-js';
 import { ulid } from 'ulid';
 import { URL } from 'url';
-import { WebError, WebStatus } from './error';
-import { createCondition } from './private/etag';
-import { CONNECTION_CLOSING, WithConnectionClosing, decorateConsole } from './private/utils';
-import { PayloadEncoder, PayloadParser, WebService, WebServiceConfig } from './service';
+import { WebError, WebStatus } from './error.ts';
+import { createCondition } from './private/etag.ts';
+import { CONNECTION_CLOSING, WithConnectionClosing, decorateConsole } from './private/utils.ts';
+import { PayloadEncoder, PayloadParser, WebService, WebServiceConfig } from './service.ts';
 
 /** Information about the remote client that issued the {@link WebRequest}. */
 export interface UserAgent {

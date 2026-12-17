@@ -1,7 +1,7 @@
 import { isOneOf, throwError } from '@divine/commons';
-import { DatabaseURI, dbRef, DBResult } from './protocols/database';
-import { SafeURIString, uri } from './uri';
-import { FIELDS, Metadata, unwrap, Wrap, wrap } from './uri-types';
+import { DatabaseURI, dbRef, DBResult } from './protocols/database.ts';
+import { SafeURIString, uri } from './uri.ts';
+import { FIELDS, Metadata, unwrap, Wrap, wrap } from './uri-types.ts';
 
 type PreconditionMode = 'always' | 'never' | 'present' | 'absent' | 'match' | 'none-match' | 'unmodified-since' | 'modified-since';
 

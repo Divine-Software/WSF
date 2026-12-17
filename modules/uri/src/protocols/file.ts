@@ -4,10 +4,10 @@ import { R_OK } from 'constants';
 import { createReadStream, createWriteStream, promises as fs } from 'fs';
 import { lookup } from 'mime-types';
 import { basename, join, normalize } from 'path';
-import { encodeFilePath } from '../file-utils';
-import { Parser } from '../parsers';
-import { DirectoryEntry, IOError, URI } from '../uri';
-import { Metadata, Wrap, wrap } from '../uri-types';
+import { encodeFilePath } from '../file-utils.ts';
+import { Parser } from '../parsers.ts';
+import { DirectoryEntry, IOError, URI } from '../uri.ts';
+import { Metadata, Wrap, wrap } from '../uri-types.ts';
 
 const _chokidar = import('chokidar').catch(() => null);
 

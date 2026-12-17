@@ -5,7 +5,7 @@ import java from 'java';
 
 export const classpath = java.classpath;
 
-java.classpath.push(__dirname);
+java.classpath.push(import.meta.dirname);
 java.options.push('-Xrs');
 java.asyncOptions = {
     asyncSuffix:   undefined,

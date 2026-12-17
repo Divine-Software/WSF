@@ -2,8 +2,8 @@ import { expect } from '@std/expect';
 import { afterEach, describe, it, mock } from 'node:test';
 import { FairSemaphore, KeyedPool, PubSub, RateLimiter, Semaphore } from '@divine/synchronization';
 import { EventEmitter } from 'events';
-import { ConcurrencyLimitFilter, FairConcurrencyLimitFilter, RateLimitFilter, RateLimitHandle, WebArguments, WebError, WebFilterBase, WebRequest, WebResourceBase, WebResponse, WebResponseHeaders, WebService, WebStatus } from '../src';
-import { fakedReq } from './test-utils';
+import { ConcurrencyLimitFilter, FairConcurrencyLimitFilter, RateLimitFilter, RateLimitHandle, WebArguments, WebError, WebFilterBase, WebRequest, WebResourceBase, WebResponse, WebResponseHeaders, WebService, WebStatus } from '../src/index.ts';
+import { fakedReq } from './test-utils.ts';
 
 afterEach(() => mock.restoreAll());
 

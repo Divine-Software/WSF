@@ -1,8 +1,8 @@
 import { expect } from '@std/expect';
 import { describe, it, mock } from 'node:test';
 import { PubSub } from '@divine/synchronization';
-import { EventStreamResponse } from '../src';
-import { fakedReq } from './test-utils';
+import { EventStreamResponse } from '../src/index.ts';
+import { fakedReq } from './test-utils.ts';
 
 async function settles(promise: Promise<unknown>, timeout = 1_000) {
     let timer: NodeJS.Timeout | undefined;

@@ -1,5 +1,5 @@
 import { isAsyncIterable } from '@divine/commons';
-import { Parser } from '../parsers';
+import { Parser } from '../parsers.ts';
 
 /** Represents a `text/event-stream` (SSE/server-sent events) event. */
 export interface EventStreamEvent {

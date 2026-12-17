@@ -1,6 +1,6 @@
 import { expect } from '@std/expect';
 import { describe, it } from 'node:test';
-import { unblocked } from '../src';
+import { unblocked } from '../src/index.ts';
 
 async function settles(promise: Promise<unknown>, timeout = 1_000) {
     let timer: NodeJS.Timeout | undefined;

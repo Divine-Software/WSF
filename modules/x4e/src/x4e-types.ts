@@ -2,9 +2,9 @@
 /* eslint-disable @typescript-eslint/no-unsafe-function-type */
 
 import { Element, Node, Text } from '@xmldom/xmldom';
-import type { X4EList } from './private/x4e-list';
-import type { X4E } from './private/x4e-node';
-import type { ConvertableTypes } from './private/x4e-utils';
+import type { X4EList } from './private/x4e-list.ts';
+import type { X4E } from './private/x4e-node.ts';
+import type { ConvertableTypes } from './private/x4e-utils.ts';
 
 interface X4ENodeProxy<TNode extends Node> {
     [child: number]: XML<TNode> | undefined;

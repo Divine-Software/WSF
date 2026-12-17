@@ -1,6 +1,6 @@
 import { expect } from '@std/expect';
 import { describe, it } from 'node:test';
-import { AuthHeader, Authorization, WWWAuthenticate } from '../src';
+import { AuthHeader, Authorization, WWWAuthenticate } from '../src/index.ts';
 
 describe('the AuthScheme class', () => {
     it('handles empty headers', () => {

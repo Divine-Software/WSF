@@ -14,5 +14,6 @@
         { "path": "modules/uri-x4e-parser" },
         { "path": "modules/web-service" },
         { "path": "modules/x4e" },
+        { "path": "test_modules/uri-db-tests" },
     ]
 }

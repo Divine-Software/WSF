@@ -1,4 +1,4 @@
-import { ContentHeader, ContentTypeHeader, } from './content-headers';
+import { ContentHeader, ContentTypeHeader, } from './content-headers.ts';
 
 export class Accept extends ContentTypeHeader {
     static create(unparsed: string | Accept[]): Accept[];

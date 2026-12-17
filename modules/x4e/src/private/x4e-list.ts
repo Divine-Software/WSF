@@ -2,11 +2,11 @@
 
 import { Node } from '@xmldom/xmldom';
 import { inspect } from 'util';
-import type { XML, XMLList } from '../x4e-types';
-import { isDOMNode, isElement } from '../xml-utils';
-import { asXML, asXMLList } from './x4e-magic';
-import { GetProp, X4E } from './x4e-node';
-import { ConvertableTypes, Get, GetOwnProperty, isArrayLike, isInteger, listHasSimpleContent, listsAreEqual, listsAreSame, listToString, listToXMLString, nodeHasSimpleContent, parseXMLFragment, Value } from './x4e-utils';
+import type { XML, XMLList } from '../x4e-types.ts';
+import { isDOMNode, isElement } from '../xml-utils.ts';
+import { asXML, asXMLList } from './x4e-magic.ts';
+import { GetProp, X4E } from './x4e-node.ts';
+import { ConvertableTypes, Get, GetOwnProperty, isArrayLike, isInteger, listHasSimpleContent, listsAreEqual, listsAreSame, listToString, listToXMLString, nodeHasSimpleContent, parseXMLFragment, Value } from './x4e-utils.ts';
 
 export class X4EList<TNode extends Node> extends X4E<TNode> {
     constructor(value: TNode | ArrayLike<TNode> | undefined | null) {

@@ -12,6 +12,7 @@ packages:
   - modules/uri
   - modules/web-service
   - modules/x4e
+  - test_modules/uri-db-tests
   - website
 allowBuilds:
   '@swc/core@1.15.30': true

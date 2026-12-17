@@ -3,9 +3,9 @@
 import { DatabaseURI, DBColumnInfo, DBDriver, DBError, DBQuery, DBResult, DBTransactionParams, PasswordCredentials, q } from '@divine/uri';
 import assert from 'assert';
 import { Connection, ISOLATION_LEVEL, Request, TYPES } from 'tedious';
-import { type ColumnMetadata } from 'tedious/lib/token/colmetadata-token-parser';
-import { SQLServerSQLState as SQLState } from './tds-errors';
-import { TDSParams } from './tds-protocol';
+import { type ColumnMetadata } from 'tedious/lib/token/colmetadata-token-parser.js';
+import { SQLServerSQLState as SQLState } from './tds-errors.ts';
+import { TDSParams } from './tds-protocol.ts';
 
 const txOptions = /^ISOLATION LEVEL (READ UNCOMMITTED|READ COMMITTED|REPEATABLE READ|SNAPSHOT|SERIALIZABLE)$/;
 

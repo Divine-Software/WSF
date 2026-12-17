@@ -1,4 +1,4 @@
-import { Record } from './private';
+import { Record } from './private.ts';
 
 export interface AuthHeaderParams {
     [name: string]: { name: string, value: string, quoted?: boolean } | undefined;

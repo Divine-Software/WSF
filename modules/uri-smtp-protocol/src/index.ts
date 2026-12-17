@@ -1,4 +1,4 @@
-export * from './smtp-protocol';
+export * from './smtp-protocol.ts';
 
 // Register protocol
-import './smtp-protocol'
+import './smtp-protocol.ts'

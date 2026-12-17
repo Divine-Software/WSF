@@ -7,7 +7,7 @@ all:	build									## Build all packages (alias for build)
 
 prepare:	$(NODE_MODULES)							## Build and install all dependencies
 
-$(NODE_MODULES):package.json modules/*/package.json website/package.json pnpm-lock.yaml pnpm-workspace.yaml
+$(NODE_MODULES):package.json modules/*/package.json test_modules/*/package.json website/package.json pnpm-lock.yaml pnpm-workspace.yaml
 	pnpm install --frozen-lockfile
 	touch $(NODE_MODULES)
 

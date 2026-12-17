@@ -11,7 +11,7 @@ build:		prepare build-deps
 build-deps:	build/src/private/smtp-connection.js
 
 build/src/private/smtp-connection.js:	node_modules/nodemailer/package.json
-	pnpm exec esbuild nodemailer/lib/smtp-connection --bundle --platform=node --format=cjs --target=node22 --outfile=$@
+	pnpm exec esbuild nodemailer/lib/smtp-connection --bundle --platform=node --format=esm --target=node22 --outfile=$@
 
 test:		build
 	mkdir -p coverage

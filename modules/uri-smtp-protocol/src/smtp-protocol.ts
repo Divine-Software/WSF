@@ -4,7 +4,7 @@ import { BasicAuthScheme, IOError, Metadata, MimeMessageLike, ParamsSelector, Pa
 import { randomUUID } from 'crypto';
 import { hostname } from 'os';
 import { SecureContextOptions } from 'tls';
-import SMTPConnection, { SMTPConnectionSendInfo } from './private/smtp-connection';
+import SMTPConnection, { SMTPConnectionSendInfo } from './private/smtp-connection.js';
 
 // [RFC 2045](https://www.rfc-editor.org/info/rfc2045/): MIME Format of Internet Message Bodies
 // [RFC 2047](https://www.rfc-editor.org/info/rfc2047/): MIME Message Header Extensions for Non-ASCII Text

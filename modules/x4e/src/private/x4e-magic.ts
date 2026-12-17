@@ -2,10 +2,10 @@
 
 import { Node } from '@xmldom/xmldom';
 import { inspect } from 'util';
-import type { XML, XMLList } from '../x4e-types';
-import { X4EList } from './x4e-list';
-import { X4E } from './x4e-node';
-import { Call, Get, GetOwnProperty, HasProperty, OwnPropertyKeys } from './x4e-utils';
+import type { XML, XMLList } from '../x4e-types.ts';
+import { X4EList } from './x4e-list.ts';
+import { X4E } from './x4e-node.ts';
+import { Call, Get, GetOwnProperty, HasProperty, OwnPropertyKeys } from './x4e-utils.ts';
 
 export type CallMethod = (...args: unknown[]) => unknown;
 

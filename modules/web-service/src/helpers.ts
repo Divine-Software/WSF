@@ -3,11 +3,11 @@
 import { isAsyncIterable, unblocked } from '@divine/commons';
 import { ContentType } from '@divine/headers';
 import { BufferParser, EventStreamEvent, Parser } from '@divine/uri';
-import { WebError, WebStatus } from './error';
-import { concatHeader } from './private/etag';
-import { WebArguments, WebFilter, WebFilterBase, WebResource } from './resource';
-import { WebResponse, WebResponseHeaders } from './response';
-import { PayloadEncoder, PayloadParser } from './service';
+import { WebError, WebStatus } from './error.ts';
+import { concatHeader } from './private/etag.ts';
+import { WebArguments, WebFilter, WebFilterBase, WebResource } from './resource.ts';
+import { WebResponse, WebResponseHeaders } from './response.ts';
+import { PayloadEncoder, PayloadParser } from './service.ts';
 
 /** Request parameters provided to the protected configuration methods in the {@link CORSFilter} helper class. */
 export interface CORSFilterParams {

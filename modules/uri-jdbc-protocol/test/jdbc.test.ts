@@ -1,15 +1,15 @@
 import { asError } from '@divine/commons';
 import { q, URI } from '@divine/uri';
-import { describeCommonDBTest } from '@divine/uri/build/test/protocols/common-database-tests';
+import { describeCommonDBTest } from '@divine/uri-db-tests';
 import java from 'java';
 import { after, before } from 'node:test';
 // @ts-expect-error: No .d.ts file for node-java-maven
 import mvn from 'node-java-maven';
 import { resolve } from 'path';
-import { classpath } from '../src';
+import { classpath } from '../src/index.ts';
 
 before(async () => {
-    const options = { packageJsonPath: resolve(__dirname, '../../../../package.json') };
+    const options = { packageJsonPath: resolve(import.meta.dirname, '../../../../package.json') };
     const results = await new Promise<any>((resolve, reject) => mvn(options, (err: any, res: any) => err ? reject(asError(err)) : resolve(res)));
     classpath.push(...results.classpath);
 });

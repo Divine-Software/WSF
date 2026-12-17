@@ -2,11 +2,11 @@
 
 import { Attr, Comment, Document, DocumentFragment, Element, Node, ProcessingInstruction, Text } from '@xmldom/xmldom';
 import { inspect } from 'util';
-import type { XML, XMLList } from '../x4e-types';
-import { isComment, isDOMNode, isElement, isProcessingInstruction, isText, NodeListOf } from '../xml-utils';
-import { X4EList } from './x4e-list';
-import { asXML, asXMLList, CallMethod, X4EProxyTarget } from './x4e-magic';
-import { Call, ConvertableTypes, domNodeList, filerChildNodes, Get, getChildElementsByTagName, GetOwnProperty, HasProperty, isInteger, nodeHasSimpleContent, nodesAreEqual, nodesAreSame, nodeToString, nodeToXMLString, nodeTypes, OwnPropertyKeys, parseXMLFragment, Value } from './x4e-utils';
+import type { XML, XMLList } from '../x4e-types.ts';
+import { isComment, isDOMNode, isElement, isProcessingInstruction, isText, NodeListOf } from '../xml-utils.ts';
+import { X4EList } from './x4e-list.ts';
+import { asXML, asXMLList, CallMethod, X4EProxyTarget } from './x4e-magic.ts';
+import { Call, ConvertableTypes, domNodeList, filerChildNodes, Get, getChildElementsByTagName, GetOwnProperty, HasProperty, isInteger, nodeHasSimpleContent, nodesAreEqual, nodesAreSame, nodeToString, nodeToXMLString, nodeTypes, OwnPropertyKeys, parseXMLFragment, Value } from './x4e-utils.ts';
 
 type ElementLike = Omit<Partial<Element>, 'nodeType'>;
 

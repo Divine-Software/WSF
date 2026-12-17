@@ -1,6 +1,6 @@
 import { q, URI } from '@divine/uri';
-import { describeCommonDBTest } from '@divine/uri/build/test/protocols/common-database-tests';
-import '../src';
+import { describeCommonDBTest } from '@divine/uri-db-tests';
+import '../src/index.ts';
 
 describeCommonDBTest({
     name: 'CockroachDB',

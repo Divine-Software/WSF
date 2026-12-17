@@ -3,9 +3,9 @@ import { Accept, AcceptCharset, ContentDisposition, ContentType, WWWAuthenticate
 import { BasicTypes, BufferParser, FINALIZE, Finalizable, URI, SafeURIString } from '@divine/uri';
 import { Readable } from 'stream';
 import { URL } from 'url';
-import { WebStatus } from './error';
-import { concatHeader, parseETag, updateETag } from './private/etag';
-import { WebRequest } from './request';
+import { WebStatus } from './error.ts';
+import { concatHeader, parseETag, updateETag } from './private/etag.ts';
+import { WebRequest } from './request.ts';
 
 const errorHeaders = Record([ ['content-type', 'text/plain; charset=utf-8'], ['vary', '*'] ]);
 

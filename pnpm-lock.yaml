@@ -370,6 +370,9 @@ importers:
       '@divine/uri':
         specifier: workspace:^
         version: link:../uri
+      '@divine/uri-db-tests':
+        specifier: workspace:^
+        version: link:../../test_modules/uri-db-tests
       '@types/java':
         specifier: ~0.9.6
         version: 0.9.6
@@ -392,6 +395,9 @@ importers:
       '@divine/uri':
         specifier: workspace:^
         version: link:../uri
+      '@divine/uri-db-tests':
+        specifier: workspace:^
+        version: link:../../test_modules/uri-db-tests
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.5
@@ -414,6 +420,9 @@ importers:
       '@divine/uri':
         specifier: workspace:^
         version: link:../uri
+      '@divine/uri-db-tests':
+        specifier: workspace:^
+        version: link:../../test_modules/uri-db-tests
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.5
@@ -455,6 +464,9 @@ importers:
       '@divine/uri':
         specifier: workspace:^
         version: link:../uri
+      '@divine/uri-db-tests':
+        specifier: workspace:^
+        version: link:../../test_modules/uri-db-tests
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.5
@@ -474,6 +486,9 @@ importers:
       '@divine/uri':
         specifier: workspace:^
         version: link:../uri
+      '@divine/uri-db-tests':
+        specifier: workspace:^
+        version: link:../../test_modules/uri-db-tests
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.5
@@ -533,6 +548,25 @@ importers:
       parse5:
         specifier: ^7.3.0
         version: 7.3.0
+      tslib:
+        specifier: 'catalog:'
+        version: 2.9.1
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 22.20.5
+
+  test_modules/uri-db-tests:
+    dependencies:
+      '@divine/commons':
+        specifier: workspace:^
+        version: link:../../modules/commons
+      '@divine/uri':
+        specifier: workspace:^
+        version: link:../../modules/uri
+      '@std/expect':
+        specifier: jsr:^1.0.20
+        version: '@jsr/std__expect@1.0.20'
       tslib:
         specifier: 'catalog:'
         version: 2.9.1

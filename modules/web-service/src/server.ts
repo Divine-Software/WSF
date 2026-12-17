@@ -5,8 +5,8 @@ import http2, { Http2ServerRequest, Http2ServerResponse } from 'http2';
 import https from 'https';
 import { AddressInfo, Socket } from 'net';
 import { TLSSocket } from 'tls';
-import { WebService } from './service';
-import { CONNECTION_CLOSING, WithConnectionClosing } from './private/utils';
+import { WebService } from './service.ts';
+import { CONNECTION_CLOSING, WithConnectionClosing } from './private/utils.ts';
 
 type RequestHandler = (request: IncomingMessage | Http2ServerRequest, response: ServerResponse | Http2ServerResponse) => Promise<void>;
 

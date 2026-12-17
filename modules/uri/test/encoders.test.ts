@@ -1,7 +1,7 @@
 import { expect } from '@std/expect';
 import { describe, it } from 'node:test';
 import { randomBytes } from 'crypto';
-import { Encoder } from '../src';
+import { Encoder } from '../src/index.ts';
 
 async function* randomChunkSize(source: Buffer) {
     for (let offset = 0; offset < source.length;) {

@@ -9,6 +9,7 @@
     "references": [
         { "path": "../commons" },
         { "path": "../headers" },
-        { "path": "../uri" }
+        { "path": "../uri" },
+        { "path": "../../test_modules/uri-db-tests" }
     ]
 }

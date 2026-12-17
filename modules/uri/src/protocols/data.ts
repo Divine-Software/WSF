@@ -1,7 +1,7 @@
 import { ContentType } from '@divine/headers';
-import { Parser } from '../parsers';
-import { DirectoryEntry, URI } from '../uri';
-import { Metadata, Wrap, wrap } from '../uri-types';
+import { Parser } from '../parsers.ts';
+import { DirectoryEntry, URI } from '../uri.ts';
+import { Metadata, Wrap, wrap } from '../uri-types.ts';
 
 export class DataURI extends URI {
     constructor(uri: URI) {

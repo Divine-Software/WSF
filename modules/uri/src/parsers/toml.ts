@@ -1,6 +1,6 @@
 import { isJSON, recordify } from '@divine/commons';
 import TOML from 'smol-toml';
-import { Parser, StringParser } from '../parsers';
+import { Parser, StringParser } from '../parsers.ts';
 
 /**
  * Utility function to parse TOML with standard WSF behavior.

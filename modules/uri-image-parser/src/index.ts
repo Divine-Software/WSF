@@ -1,1 +1,1 @@
-export * from './canvas-parser';
+export * from './canvas-parser.ts';

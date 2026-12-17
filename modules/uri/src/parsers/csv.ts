@@ -1,9 +1,9 @@
 
 import { isJSON, Record, toString } from '@divine/commons';
 import iconv from 'iconv-lite';
-import * as Papa from 'papaparse';
+import Papa from 'papaparse';
 import { Readable } from 'stream';
-import { Parser, ParserError } from '../parsers';
+import { Parser, ParserError } from '../parsers.ts';
 
 // See https://tools.ietf.org/html/rfc4180
 

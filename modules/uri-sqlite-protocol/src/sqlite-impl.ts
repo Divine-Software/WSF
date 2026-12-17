@@ -1,9 +1,9 @@
 import { DatabaseURI, DBColumnInfo, DBDriver, DBError, DBQuery, DBResult, DBTransactionParams, q } from '@divine/uri';
 import { basename, extname } from 'path';
 import { Worker } from 'worker_threads';
-import { SQLiteStatus } from './sqlite-errors';
-import type { SQLiteParams } from './sqlite-protocol';
-import type { ExecuteQueryResult, SQLiteWorkerMessage, SQLiteWorkerResult } from './sqlite-worker';
+import { SQLiteStatus } from './sqlite-errors.ts';
+import type { SQLiteParams } from './sqlite-protocol.ts';
+import type { ExecuteQueryResult, SQLiteWorkerMessage, SQLiteWorkerResult } from './sqlite-worker.ts';
 
 export class SQLiteConnectionPool extends DBDriver.DBConnectionPool<SQLiteParams> {
     protected async _createDBConnection(): Promise<DBDriver.DBConnection> {
@@ -33,7 +33,7 @@ class SQLiteDatabaseConnection implements DBDriver.DBConnection {
     constructor(private _dbURI: DatabaseURI, private _params: SQLiteParams) {
         this._dbPath = decodeURIComponent(_dbURI.pathname);
         this._dbName = basename(this._dbPath, extname(this._dbPath));
-        this._worker = new Worker(require.resolve('./sqlite-worker'))
+        this._worker = new Worker(new URL('./sqlite-worker.js', import.meta.url))
             .on('online',       ()       => this._transmitNext(true))
             .on('message',      (value)  => this._handleResult(value))
             .on('error',        (error)  => this._handleResult(null, error))

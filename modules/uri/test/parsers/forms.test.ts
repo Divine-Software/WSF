@@ -1,7 +1,7 @@
 import { expect } from '@std/expect';
 import { describe, it } from 'node:test';
 import { ContentDisposition, ContentType } from '@divine/headers';
-import { Parser, FormData, FIELDS, MultiPartData, CacheURI, MimeMessage } from '../../src';
+import { Parser, FormData, FIELDS, MultiPartData, CacheURI, MimeMessage } from '../../src/index.ts';
 import { Record } from '@divine/commons';
 
 describe('the FormParser class', () => {
