@@ -1,5 +1,11 @@
 # @divine/headers
 
+## 3.0.0-v2.3
+
+### Major Changes
+
+- bc85c81: Divine WSF is now published as ESM instead of CommonJS.
+
 ## 2.1.0-v2.2
 
 ### Minor Changes

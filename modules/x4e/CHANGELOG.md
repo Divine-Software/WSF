@@ -1,5 +1,15 @@
 # @divine/x4e
 
+## 2.0.0-v2.1
+
+### Major Changes
+
+- bc85c81: Divine WSF is now published as ESM instead of CommonJS.
+
+### Patch Changes
+
+- 17743c0: Bumped deps.
+
 ## 2.0.0-v2.0
 
 ### Major Changes

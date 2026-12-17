@@ -1,5 +1,51 @@
 # @divine/web-service
 
+## 2.0.0-v2.14
+
+### Major Changes
+
+- bc85c81: Divine WSF is now published as ESM instead of CommonJS.
+
+### Minor Changes
+
+- 649e420: Exposed handleRequest() so subclasses may run each request in a Fiber.
+- 0d0b704: Added WebRequest.signal and WebResponse.addFinalizer.
+- fcfb53d: Added RateLimitFilter, ConcurrencyLimitFilter, FairConcurrencyLimitFilter.
+
+### Patch Changes
+
+- 8b13b29: Check channel closed/destroyed state in WebRequest.signal.
+  
+  `WebRequest.signal` now aborts immediately if the underlying socket or HTTP/2
+  stream is already closed or destroyed when first accessed, even if
+  `incomingMessage.aborted` is false after the request body has been consumed.
+- 7b47186: Close discarded inner WebResponse when an outer filter throws or replaces it.
+  
+  `WebService._handleFilters()` now tracks the `WebResponse` returned by `next()`
+  and closes it in `finally` if the outer filter throws or returns a different
+  response, ensuring `WebResponse` finalizers (such as concurrency-limit permits
+  and `KeyedPool` entries) are not leaked.
+- 060f60b: PayloadSerDesFilter extends WebFilterBase; args param dropped
+- 17743c0: Bumped deps.
+- 51a0497: Close SSE sources when the response closes.
+  
+  `EventStreamResponse` now closes its source when the response is
+  closed, so a discarded response (for instance when an outer filter
+  throws, or for a `HEAD` request) no longer leaves a `PubSub`
+  subscription behind. A source that is still running is closed
+  without waiting for it, since `return()` cannot finish until a
+  pending `next()` does, and `close()` must not hang on a stream that
+  is waiting for its next event.
+  
+  A source that fails because the client went away no longer logs an
+  `Unexpected EventStream error` or sends an error event.
+- Updated dependencies [eea057c]
+- Updated dependencies [17743c0]
+- Updated dependencies [3176600]
+- Updated dependencies [bc85c81]
+  - @divine/commons@2.0.0-v2.2
+  - @divine/headers@3.0.0-v2.3
+
 ## 2.0.0-v2.13
 
 ### Minor Changes
