@@ -20,11 +20,17 @@ build::		prepare								## Build all packages
 lint:		prepare								## Lint all sources with eslint
 	-pnpm exec eslint 'modules/*/{src,test}/**/*'
 
-test::		build lint							## Build and run all tests
+test-compose-up:								## Start test database containers
+	docker compose -f test-compose.yaml up -d --wait
+
+test-compose-down:								## Stop and remove test database containers
+	docker compose -f test-compose.yaml down
+
+test::		build lint test-compose-up					## Build and run all tests
 	mkdir -p coverage
 	pnpm exec node $(NODE_TEST_OPTS) 'modules/*/build/test/**/*.test.js'
 
-clean::										## Clean all build artifacts (but not dependencies)
+clean::		test-compose-down						## Clean all build artifacts (but not dependencies)
 	rm -rf coverage
 
 distclean::	clean								## Like clean, but also remove all dependencies
@@ -46,4 +52,4 @@ pristine:
 clean distclean::
 	@for package in $(SUB_PACKAGES); do echo "► $${package} ► $@"; $(MAKE) -C $${package} $@; done
 
-.PHONY:		all prepare build lint test clean distclean commit release publish pristine
+.PHONY:		all prepare build lint test test-compose-up test-compose-down clean distclean commit release publish pristine

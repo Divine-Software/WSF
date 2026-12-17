@@ -2,9 +2,7 @@ import { q, URI } from '@divine/uri';
 import { describeCommonDBTest } from '@divine/uri/build/test/protocols/common-database-tests';
 import '../src';
 
-describeCommonDBTest({
-    name: 'MySQL',
-    uri:  new URI('mysql://root@localhost/_divine_uri_test_'),
+const common = {
     createDT: q`
         create table dt (
             "serial"  serial unique primary key,
@@ -48,6 +46,23 @@ describeCommonDBTest({
     returning:    false,
     rowKey:       true,
     comments:     true,
-    upsert:       'no',
+    upsert:       'no' as const,
     defaultVal:   true,
+};
+
+describeCommonDBTest({
+    name: 'MySQL',
+    uri:  new URI(`mysql://root@localhost:${0xdb01}/_divine_uri_test_`),
+    ...common,
+});
+
+describeCommonDBTest({
+    name: 'MariaDB',
+    uri:  new URI(`mariadb://root@localhost:${0xdb02}/_divine_uri_test_`),
+    ...common,
+    enableDT: {
+        ...common.enableDT,
+        json: false,
+    },
+    returning: true,
 });

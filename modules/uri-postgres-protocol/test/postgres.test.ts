@@ -4,7 +4,7 @@ import '../src';
 
 describeCommonDBTest({
     name: 'CockroachDB',
-    uri:  new URI('pg://root@localhost:26257/_divine_uri_test_'),
+    uri:  new URI(`pg://root@localhost:${0xdb11}/_divine_uri_test_`),
     createDT: [q`
         create table dt (
             "serial"  serial unique primary key,
@@ -54,7 +54,7 @@ describeCommonDBTest({
 
 describeCommonDBTest({
     name: 'PostgreSQL',
-    uri:  new URI('pg://localhost/_divine_uri_test_'),
+    uri:  new URI(`pg://postgres@localhost:${0xdb10}/_divine_uri_test_`),
     createDT: [q`
         create table dt (
             "serial"   bigserial unique primary key,

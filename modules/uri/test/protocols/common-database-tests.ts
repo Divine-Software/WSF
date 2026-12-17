@@ -169,7 +169,7 @@ export function describeCommonDBTest(def: CommonDBTestParams): void {
                 ...[def.createDT].flat(),
             );
 
-            hasTC = db.protocol !== 'mysql:' || parseFloat((await db.query<any>`select version()`)[0].version) >= 8;
+            hasTC = db.protocol !== 'mysql:' || parseFloat((await db.query<any>`select version() as version`)[0].version) >= 8;
         });
 
         after(async () => {

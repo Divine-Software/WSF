@@ -1,0 +1,73 @@
+name: wsf-test
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: _divine_uri_test_
+    ports:
+      - "127.0.0.1:56065:3306" # 0xdb01
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -u root -e 'USE _divine_uri_test_; SELECT 1'"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  mariadb:
+    image: mariadb:11
+    environment:
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: _divine_uri_test_
+    ports:
+      - "127.0.0.1:56066:3306" # 0xdb02
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb -u root -e 'USE _divine_uri_test_; SELECT 1'"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: _divine_uri_test_
+    ports:
+      - "127.0.0.1:56080:5432" # 0xdb10
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d _divine_uri_test_"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  cockroachdb:
+    image: cockroachdb/cockroach:latest
+    command: start-single-node --insecure --store=type=mem,size=0.25
+    ports:
+      - "127.0.0.1:56081:26257" # 0xdb11
+    healthcheck:
+      test: ["CMD-SHELL", "cockroach sql --insecure -e 'CREATE DATABASE IF NOT EXISTS _divine_uri_test_'"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Pass1234"
+    ports:
+      - "127.0.0.1:56096:1433" # 0xdb20
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P Pass1234 -C -Q \"IF DB_ID('_divine_uri_test_') IS NULL CREATE DATABASE [_divine_uri_test_]\""]
+      interval: 2s
+      timeout: 5s
+      retries: 30

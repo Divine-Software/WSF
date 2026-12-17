@@ -9,6 +9,7 @@ build:		prepare
 	pnpm exec tsc --build
 
 test:		build
+	$(MAKE) -C ../.. test-compose-up
 	mkdir -p coverage
 	pnpm exec node $(NODE_TEST_OPTS) 'build/test/**/*.test.js'
 

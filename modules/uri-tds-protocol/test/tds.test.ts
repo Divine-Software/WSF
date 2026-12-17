@@ -4,7 +4,7 @@ import '../src';
 
 describeCommonDBTest({
     name: 'Microsoft SQL Server',
-    uri:  new URI('sqlserver://sa:Pass1234@localhost/_divine_uri_test_'),
+    uri:  new URI(`sqlserver://sa:Pass1234@localhost:${0xdb20}/_divine_uri_test_`),
     createDT: q`
         create table dt (
             "serial"   bigint not null identity primary key,
