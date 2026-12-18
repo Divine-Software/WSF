@@ -1,5 +1,11 @@
 # @divine/uri
 
+## 2.0.0-v2.17
+
+### Patch Changes
+
+- d0a77a3: Check serializable types synchroniously.
+
 ## 2.0.0-v2.16
 
 ### Major Changes

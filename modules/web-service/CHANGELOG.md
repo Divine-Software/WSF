@@ -1,5 +1,11 @@
 # @divine/web-service
 
+## 2.0.0-v2.15
+
+### Patch Changes
+
+- 3b3a078: Use default serializer if content negotiation fails.
+
 ## 2.0.0-v2.14
 
 ### Major Changes
