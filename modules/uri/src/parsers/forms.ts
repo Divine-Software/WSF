@@ -170,8 +170,13 @@ export class MessageParser extends Parser {
         return { ...messages[0], [FINALIZE]: multipart[FINALIZE] }
     }
 
-    async *serialize(data: MimeMessageLike): AsyncIterable<Buffer> {
+    serialize(data: MimeMessageLike): AsyncIterable<Buffer> {
         this._assertSerializebleData(isJSON(data) && ('headers' in data || 'value' in data) && (!data.headers || isJSON(data.headers)) , data);
+
+        return this._serialize(data);
+    }
+
+    private async *_serialize(data: MimeMessageLike): AsyncIterable<Buffer> {
 
         // Serialize first, to give Parser a chance to update the content-type
         const headers   = Record(data.headers, true /* Make all lowercase */);
@@ -362,6 +367,8 @@ export class MultiPartParser extends Parser {
     }
 
     serialize(data: MultiPartData | MultiPartField[]): AsyncIterable<Buffer> {
+        this._assertSerializebleData(isJSON(data) || Array.isArray(data?.[FIELDS]), data);
+
         // Ensure we always have a valid boundary once this method returns!
         this.contentType.setParam('boundary', this.contentType.param('boundary') ?? makeBoundary());
 
@@ -369,8 +376,6 @@ export class MultiPartParser extends Parser {
     }
 
     private async *_serialize(data: MultiPartData | MultiPartField[]): AsyncIterable<Buffer> {
-        this._assertSerializebleData(isJSON(data) || Array.isArray(data?.[FIELDS]), data);
-
         const type     = MultiPartParser.defaultContentType;
         const headers  = Record();
         const entries  = Array.isArray(data) ? data : data[FIELDS]

@@ -69,9 +69,13 @@ export class CSVParser extends Parser {
         });
     }
 
-    async *serialize(data: string[][] | object[]): AsyncIterable<Buffer> {
+    serialize(data: string[][] | object[]): AsyncIterable<Buffer> {
         this._assertSerializebleData(Array.isArray(data), data);
 
+        return this._serialize(data);
+    }
+
+    private async *_serialize(data: string[][] | object[]): AsyncIterable<Buffer> {
         const charset   = this.contentType.param('charset',     'utf-8');
         const header    = this.contentType.param('header',      'absent');
         const bom       = this.contentType.param('x-bom',       'absent');

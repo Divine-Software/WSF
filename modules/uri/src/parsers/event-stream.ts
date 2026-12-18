@@ -81,9 +81,13 @@ export class EventStreamParser extends Parser {
         return EventStreamParser.parser(stream);
     }
 
-    async *serialize(data: AsyncIterable<EventStreamEvent | undefined | null>): AsyncIterable<Buffer> {
+    serialize(data: AsyncIterable<EventStreamEvent | undefined | null>): AsyncIterable<Buffer> {
         this._assertSerializebleData(isAsyncIterable(data), data);
 
+        return this._serialize(data);
+    }
+
+    private async *_serialize(data: AsyncIterable<EventStreamEvent | undefined | null>): AsyncIterable<Buffer> {
         for await (const event of data) {
             if (!event) {
                 yield Buffer.from(event === null ? 'data:\n\n' : ':\n\n');
