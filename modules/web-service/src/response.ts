@@ -96,6 +96,8 @@ export class WebResponse<T extends BasicTypes = BasicTypes> {
 
             let tr : Buffer | AsyncIterable<Buffer> | null = null, ct: ContentType | null = null, en: string | null = null;
 
+            const parser = request['_payloadParser'] ?? request.webService.webServiceConfig.payloadParser;
+
             // Serialize accoring to specified content-type, or negotiate based on Accept and Accept-Charset headers if content-type is missing
         ct: for (const accept of Accept.create(accepteTypes).filter(a => a.q > 0)) {
                 const charsets = accept.baseType === 'text' && accept.charset === undefined
@@ -104,13 +106,19 @@ export class WebResponse<T extends BasicTypes = BasicTypes> {
 
                 for (const charset of charsets) {
                     try {
-                        const parser = request['_payloadParser'] ?? request.webService.webServiceConfig.payloadParser;
-
                         [ tr, ct ] = parser.serialize(this.body, accept.type !== '*/*' ? accept.setParam('charset', charset) : undefined);
                         break ct;
                     } catch {
                         // Try the next charset in the Accept-Charset header or next media type in the Accept header
                     }
+                }
+            }
+
+            if (tr === null && this.status >= WebStatus.BAD_REQUEST) {
+                try {
+                    [ tr, ct ] = parser.serialize(this.body);
+                } catch {
+                    // Fall through to NOT_ACCEPTABLE
                 }
             }
 

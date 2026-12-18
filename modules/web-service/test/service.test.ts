@@ -193,4 +193,22 @@ describe(`a WebService's resources`, () => {
         expect((await r({'accept': 'application/toml;q=0.6,application/yaml;q=0.5'})).body).toStrictEqual(Buffer.from('foo = [ "bar", "baz" ]\n'));
         expect((await r({'accept': 'application/toml;q=0.4,application/yaml;q=0.5'})).body).toStrictEqual(Buffer.from('foo:\n  - bar\n  - baz\n'));
     });
+
+    it('negotiates error responses and falls back to default serialization when Accept cannot be satisfied', async () => {
+        mock.method(console, 'warn', () => void 0);
+
+        const yamlErr = await dispatchRequest(ws, fakedReq('GET', '/GET/missing', {
+            accept: 'text/event-stream, application/yaml;q=0.9',
+        }));
+        expect(yamlErr.status).toBe(WebStatus.NOT_FOUND);
+        expect(yamlErr.headers['content-type']).toMatch(/^application\/yaml/);
+        expect(yamlErr.body).toStrictEqual(Buffer.from("message: No resource matches the path '/GET/missing'.\n"));
+
+        const jsonFallback = await dispatchRequest(ws, fakedReq('GET', '/GET/missing', {
+            accept: 'text/event-stream',
+        }));
+        expect(jsonFallback.status).toBe(WebStatus.NOT_FOUND);
+        expect(jsonFallback.headers['content-type']).toBe('application/json');
+        expect(jsonFallback.body).toStrictEqual(Buffer.from(JSON.stringify({ message: "No resource matches the path '/GET/missing'." })));
+    });
 });
