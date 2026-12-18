@@ -1,5 +1,5 @@
 import { isAsyncIterable, toAsyncIterable, toReadableStream } from '@divine/commons';
-import { Readable, Transform } from 'stream';
+import { pipeline, Readable, Transform } from 'stream';
 import { createBrotliCompress, createBrotliDecompress, createDeflate, createGunzip, createGzip, createInflate } from 'zlib';
 import { IOError } from './uri.ts';
 
@@ -320,7 +320,7 @@ export class ZlibEncoder extends Encoder {
     }
 
     private async *_transform(stream: AsyncIterable<Buffer>, transform: Transform) {
-        yield* toReadableStream(stream).pipe(transform);
+        yield* pipeline(toReadableStream(stream), transform, () => {});
     }
 }
 

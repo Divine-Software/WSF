@@ -296,13 +296,11 @@ export class MultiPartParser extends Parser {
         const isParsableType = (type: ContentType) => type.baseType === 'multipart' || type.baseType === 'message' || type.type === 'text/plain';
 
         // Cannot use copyStream/pipeline because Dicer might not emit 'end'
-        await new Promise<void>((resolve, reject) => Readable.from(stream).pipe(new Dicer({ boundary })
-            .on('error', (err) => {
-                reject(err);
-            })
-            .on('finish', () => {
-                resolve();
-            })
+        await new Promise<void>((resolve, reject) => Readable.from(stream)
+            .on('error', reject)
+            .pipe(new Dicer({ boundary })
+            .on('error', reject)
+            .on('finish', resolve)
             .on('part', (part) => {
                 let partFailed = true;
 

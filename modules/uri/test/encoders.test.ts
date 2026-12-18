@@ -67,4 +67,12 @@ describe('the Encoder class', () => {
         expect(await join(Encoder.decode('=0D',  'quoted-printable'))).toStrictEqual(Buffer.from('\r'));
         expect(await join(Encoder.decode('\r\n', 'quoted-printable'))).toStrictEqual(Buffer.from('\r\n'));
     });
+
+    it('propagates source stream errors through zlib encoders without crashing', async () => {
+        async function *failing(): AsyncIterable<Buffer> {
+            throw new Error('boom');
+        }
+
+        await expect(join(Encoder.encode(failing(), 'gzip'))).rejects.toThrow('boom');
+    });
 });
